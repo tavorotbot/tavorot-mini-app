@@ -1,0 +1,181 @@
+
+// TAVOROT SYSTEM
+// Version 0.2 Alpha
+
+const tg = window.Telegram?.WebApp || null;
+const user = tg?.initDataUnsafe?.user || null;
+
+// Инициализация приложения
+
+document.addEventListener("DOMContentLoaded", () => {
+    initializeTelegram();
+    initializeProfile();
+    showPage("home");
+});
+
+// Подключение Telegram
+
+function initializeTelegram() {
+    if (!tg) return;
+
+    tg.ready();
+    tg.expand();
+
+    if (tg.isVersionAtLeast("6.1")) {
+        tg.setHeaderColor("#101014");
+        tg.setBackgroundColor("#101014");
+    }
+}
+
+// Данные пользователя
+
+function initializeProfile() {
+    if (!user) return;
+
+    const fullName = [
+        user.first_name,
+        user.last_name
+    ].filter(Boolean).join(" ");
+
+    setText("username", "Агент " + user.first_name);
+    setText("profile-name", fullName);
+    setText("profile-id", user.id);
+
+    setText(
+        "profile-username",
+        user.username
+            ? "@" + user.username
+            : "Не указан"
+    );
+
+    document.querySelectorAll(".avatar").forEach(avatar => {
+        if (user.photo_url) {
+            avatar.src = user.photo_url;
+        }
+    });
+}
+
+// Обновление текста
+
+function setText(id, value) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+// Навигация между разделами
+
+function showPage(pageId) {
+    const target = document.getElementById("page-" + pageId);
+
+    if (!target) {
+        notify("Раздел находится в разработке.");
+        return;
+    }
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    target.classList.add("active");
+
+    document.querySelectorAll(".nav button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageId
+        );
+    });
+
+    window.scrollTo(0, 0);
+
+    if (tg?.isVersionAtLeast("6.1")) {
+        if (pageId === "home") {
+            tg.BackButton.hide();
+        } else {
+            tg.BackButton.show();
+        }
+    }
+
+    vibrate();
+}
+
+// Кнопка возврата Telegram
+
+if (tg?.isVersionAtLeast("6.1")) {
+    tg.BackButton.onClick(() => {
+        showPage("home");
+    });
+}
+
+// Вибрация при нажатии
+
+function vibrate() {
+    if (tg?.isVersionAtLeast("6.1")) {
+        tg.HapticFeedback?.impactOccurred("light");
+    }
+}
+
+// Системные уведомления
+
+function notify(message) {
+    if (tg?.initData && tg.isVersionAtLeast("6.2")) {
+        tg.showAlert(message);
+    } else {
+        alert(message);
+    }
+}
+
+// Открытие внешних ссылок
+
+function openLink(url) {
+    vibrate();
+
+    if (tg?.initData) {
+        tg.openLink(url);
+    } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+}
+
+// Открытие Telegram-каналов
+
+function openTelegram(url) {
+    vibrate();
+
+    if (tg?.initData) {
+        tg.openTelegramLink(url);
+    } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+    }
+}
+
+// Модули в разработке
+
+function coming(section) {
+    notify(
+        section +
+        " — модуль находится в разработке."
+    );
+}
+
+// Нейроядро
+
+function locked() {
+    notify(
+        "Доступ запрещён.\n\n" +
+        "Необходим III уровень допуска.\n" +
+        "Модуль находится в разработке."
+    );
+}
+
+// Возвращение в чат с ботом
+
+function closeApp() {
+    if (tg?.initData) {
+        tg.close();
+    } else {
+        notify("Приложение открыто вне Telegram.");
+    }
+}
