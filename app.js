@@ -218,6 +218,35 @@ const SERVER_URL =
     "https://tavorot-api.rus-knyazev-2001.workers.dev";
 
 
+function updateHomeProfile(profile) {
+    const level = Number(profile.access_level);
+    const romanLevels = ["0", "I", "II", "III", "IV", "V"];
+
+    const levelElement = document.getElementById("home-access-level");
+    const statusElement = document.getElementById("home-auth-status");
+    const countElement = document.getElementById("home-subscription-count");
+
+    if (levelElement) {
+        levelElement.textContent = "Уровень допуска " + romanLevels[level];
+    }
+
+    if (statusElement) {
+        statusElement.textContent = "● Личность подтверждена";
+        statusElement.style.color = "#68dc99";
+    }
+
+    if (countElement) {
+        countElement.textContent =
+            "ПОДТВЕРЖДЕНО ПОДПИСОК: " + level + " ИЗ 5";
+    }
+
+    document.querySelectorAll("#home-progress span")
+        .forEach((segment, index) => {
+            segment.classList.toggle("filled", index < level);
+        });
+}
+
+
 let currentProfile = null;
 let authorizationInProgress = false;
 
@@ -253,6 +282,7 @@ async function authorizeUser(silent = false) {
         }
 
         currentProfile = data.profile;
+updateHomeProfile(currentProfile);
 
         if (!silent) {
             notify(
@@ -262,8 +292,32 @@ async function authorizeUser(silent = false) {
             );
         }
 
-    } catch (error) {
-        currentProfile = null;
+    
+} catch (error) {
+    currentProfile = null;
+
+    const levelElement = document.getElementById("home-access-level");
+    const statusElement = document.getElementById("home-auth-status");
+    const countElement = document.getElementById("home-subscription-count");
+
+    if (levelElement) {
+        levelElement.textContent = "Уровень не определён";
+    }
+
+    if (statusElement) {
+        statusElement.textContent = "● Ошибка авторизации";
+        statusElement.style.color = "#ff8585";
+    }
+
+    if (countElement) {
+        countElement.textContent = "ДАННЫЕ НЕДОСТУПНЫ";
+    }
+
+    document.querySelectorAll("#home-progress span")
+        .forEach(segment => {
+            segment.classList.remove("filled");
+        });
+
 
         if (!silent) {
             notify("🔴 Ошибка авторизации\n\n" + error.message);
