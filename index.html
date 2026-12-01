@@ -2,293 +2,457 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAVOROT SYSTEM</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAVOROT SYSTEM</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #101014;
-    color: #ffffff;
-    padding: 20px 16px 100px;
-}
-
-.header {
-    text-align: center;
-    padding: 20px 0;
-}
-
-.logo {
-    font-size: 46px;
-    color: #a879ff;
-    font-weight: 900;
-    text-shadow: 0 0 25px #8247df;
-}
-
-.subtitle {
-    color: #96909f;
-    font-size: 12px;
-    letter-spacing: 3px;
-}
-
-.status {
-    color: #68dc99;
-    font-size: 12px;
-    margin-top: 15px;
-}
-
-.panel {
-    background: linear-gradient(135deg, #24202d, #19191f);
-    border: 1px solid #393144;
-    border-radius: 18px;
-    padding: 20px;
-    margin: 15px 0;
-}
-
-.small {
-    color: #a39baa;
-    font-size: 12px;
-    letter-spacing: 1px;
-}
-
-h2 {
-    margin: 10px 0;
-    font-size: 23px;
-}
-
-.purple {
-    color: #b48aff;
-}
-
-.progress {
-    display: flex;
-    gap: 6px;
-    margin: 18px 0 10px;
-}
-
-.progress span {
-    flex: 1;
-    height: 6px;
-    border-radius: 5px;
-    background: #40374d;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.tile {
-    background: #1d1b24;
-    border: 1px solid #332c40;
-    border-radius: 16px;
-    padding: 22px 10px;
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.tile:active {
-    background: #38294f;
-    transform: scale(0.97);
-}
-
-.emoji {
-    display: block;
-    font-size: 29px;
-    margin-bottom: 12px;
-}
-
-.neuro {
-    width: 100%;
-    border: 1px solid #7651ae;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #38234f, #21182e);
-    color: white;
-    padding: 22px;
-    text-align: left;
-    font-size: 18px;
-    cursor: pointer;
-    margin-bottom: 15px;
-}
-
-.neuro small {
-    display: block;
-    margin-top: 8px;
-    color: #bca6d9;
-}
-
-.nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-around;
-    background: #18171f;
-    border-top: 1px solid #3b304a;
-    padding: 14px 0;
-    padding-bottom: max(14px, env(safe-area-inset-bottom));
-}
-
-.nav button {
-    background: none;
-    border: none;
-    color: #a49bad;
-    font-size: 10px;
-    cursor: pointer;
-}
-
-.nav button span {
-    display: block;
-    font-size: 23px;
-    margin-bottom: 5px;
-}
-
-.nav .active {
-    color: #b48aff;
-}
-
-.footer {
-    text-align: center;
-    color: #696270;
-    font-size: 10px;
-    margin-top: 25px;
-    letter-spacing: 2px;
-}
-</style>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css?v=0.2">
+    <script src="app.js?v=0.2" defer></script>
 </head>
 
 <body>
 
-<div class="header">
+<!-- ШАПКА ПРИЛОЖЕНИЯ -->
+
+<header class="header">
     <div class="logo">TAVOROT</div>
-    <div class="subtitle">S Y S T E M</div>
+    <div class="subtitle">SYSTEM</div>
     <div class="status">● СИСТЕМА АКТИВНА</div>
-</div>
+</header>
 
-<div class="panel">
-    <div class="small">ЛИЧНОЕ ДЕЛО ПОЛЬЗОВАТЕЛЯ</div>
-    <h2 id="username">Добро пожаловать, агент</h2>
-    <div class="purple">Уровень 0 — Посторонний</div>
+<!-- ГЛАВНАЯ СТРАНИЦА -->
 
-    <div class="progress">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+<section id="page-home" class="page active">
+
+    <div class="panel">
+        <div class="small">ЛИЧНОЕ ДЕЛО ПОЛЬЗОВАТЕЛЯ</div>
+
+        <div class="profile">
+            <img class="avatar" alt="Аватар">
+            <div class="profile-info">
+                <h2 id="username">Добро пожаловать, агент</h2>
+                <div class="purple">Уровень 0 — Посторонний</div>
+            </div>
+        </div>
+
+        <div class="progress">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="small">ДЕМОНСТРАЦИОННЫЙ ПРОФИЛЬ</div>
     </div>
 
-    <div class="small">ДЕМОНСТРАЦИОННЫЙ ПРОФИЛЬ</div>
-</div>
-
-<button class="neuro" onclick="locked()">
-    🧠 НЕЙРОЯДРО
-    <small>Искусственный интеллект · 🔒 Уровень III</small>
-</button>
-
-<div class="grid">
-
-    <button class="tile" onclick="coming('Трансляции')">
-        <span class="emoji">📡</span>
-        Трансляции
+    <button class="neuro" onclick="showPage('neuro')">
+        🧠 НЕЙРОЯДРО
+        <small>Искусственный интеллект · 🔒 Уровень III</small>
     </button>
 
-    <button class="tile" onclick="coming('Социальные сети')">
-        <span class="emoji">🌐</span>
-        Социальные сети
+    <div class="grid">
+
+        <button class="tile" onclick="showPage('streams')">
+            <span class="emoji">📡</span>
+            Трансляции
+        </button>
+
+        <button class="tile" onclick="showPage('socials')">
+            <span class="emoji">🌐</span>
+            Социальные сети
+        </button>
+
+        <button class="tile" onclick="showPage('dossier')">
+            <span class="emoji">📂</span>
+            Досье создателя
+        </button>
+
+        <button class="tile" onclick="showPage('games')">
+            <span class="emoji">🎮</span>
+            Игровой центр
+        </button>
+
+        <button class="tile" onclick="showPage('achievements')">
+            <span class="emoji">🏆</span>
+            Достижения
+        </button>
+
+        <button class="tile" onclick="showPage('tasks')">
+            <span class="emoji">🎯</span>
+            Задания
+        </button>
+
+    </div>
+
+</section>
+
+<!-- ТРАНСЛЯЦИИ -->
+
+<section id="page-streams" class="page">
+
+    <div class="page-title">📡 Трансляции</div>
+
+    <div class="panel">
+        <div class="small">КАНАЛ СОЗДАТЕЛЯ</div>
+        <h2>626_sergo</h2>
+        <p class="description">
+            Игровые трансляции, IRL, общение
+            и незабываемые моменты.
+        </p>
+
+        <button class="action-button"
+            onclick="openLink('https://www.twitch.tv/626_sergo')">
+            Смотреть на Twitch
+        </button>
+    </div>
+
+    <div class="panel">
+        <h3>📅 Расписание</h3>
+        <p class="description">
+            Модуль находится в разработке.
+        </p>
+    </div>
+
+    <button class="action-button" onclick="closeApp()">
+        🔔 Уведомления в чат-боте
     </button>
 
-    <button class="tile" onclick="coming('Досье создателя')">
-        <span class="emoji">📂</span>
-        Досье создателя
+</section>
+
+<!-- СОЦИАЛЬНЫЕ СЕТИ -->
+
+<section id="page-socials" class="page">
+
+    <div class="page-title">🌐 Социальные сети</div>
+
+    <p class="description">
+        Официальные социальные сети создателя.
+    </p>
+
+    <button class="action-button"
+        onclick="openLink('https://www.twitch.tv/626_sergo')">
+        🟣 Twitch
     </button>
 
-    <button class="tile" onclick="coming('Игровой центр')">
-        <span class="emoji">🎮</span>
-        Игровой центр
+    <button class="action-button"
+        onclick="openTelegram('https://t.me/sergojarit')">
+        🔵 Telegram
     </button>
 
-    <button class="tile" onclick="coming('Достижения')">
-        <span class="emoji">🏆</span>
-        Достижения
+    <button class="action-button"
+        onclick="coming('YouTube')">
+        🔴 YouTube
     </button>
 
-    <button class="tile" onclick="coming('Задания')">
-        <span class="emoji">🎯</span>
-        Задания
+    <button class="action-button"
+        onclick="coming('TikTok')">
+        ⚫ TikTok
     </button>
 
-</div>
+    <button class="action-button"
+        onclick="coming('Likee')">
+        🟠 Likee
+    </button>
+
+</section>
+
+<!-- ДОСЬЕ СОЗДАТЕЛЯ -->
+
+<section id="page-dossier" class="page">
+
+    <div class="page-title">📂 Досье создателя</div>
+
+    <div class="panel">
+        <div class="small">ЛИЧНОЕ ДЕЛО №626</div>
+        <h2>🔒 Ограниченный доступ</h2>
+
+        <p class="description">
+            Для ознакомления с личным делом
+            создателя необходим I уровень допуска.
+        </p>
+
+        <button class="action-button" onclick="closeApp()">
+            Открыть чат с ботом
+        </button>
+    </div>
+
+</section>
+
+<!-- ИГРОВОЙ ЦЕНТР -->
+
+<section id="page-games" class="page">
+
+    <div class="page-title">🎮 Игровой центр</div>
+
+    <div class="panel">
+        <div class="small">НЕОБХОДИМ УРОВЕНЬ II</div>
+        <h2>Игровые модули</h2>
+        <p class="description">
+            Игровой центр находится в разработке.
+        </p>
+    </div>
+
+    <div class="grid">
+
+        <button class="tile locked" onclick="coming('Кубики')">
+            <span class="emoji">🎲</span>
+            Кубики
+        </button>
+
+        <button class="tile locked" onclick="coming('Игровой автомат')">
+            <span class="emoji">🎰</span>
+            Игровой автомат
+        </button>
+
+        <button class="tile locked" onclick="coming('Викторина')">
+            <span class="emoji">🧩</span>
+            Викторина
+        </button>
+
+        <button class="tile locked" onclick="coming('Рейтинг')">
+            <span class="emoji">🏅</span>
+            Рейтинг игроков
+        </button>
+
+    </div>
+
+</section>
+
+<!-- НЕЙРОЯДРО -->
+
+<section id="page-neuro" class="page">
+
+    <div class="page-title">🧠 Нейроядро</div>
+
+    <div class="panel">
+        <div class="small">МОДУЛЬ ИСКУССТВЕННОГО ИНТЕЛЛЕКТА</div>
+        <h2>🔒 Доступ ограничен</h2>
+
+        <p class="description">
+            Для взаимодействия с искусственным
+            интеллектом необходим III уровень допуска.
+            Модуль находится в разработке.
+        </p>
+
+        <button class="action-button" onclick="showPage('tasks')">
+            Повысить уровень допуска
+        </button>
+    </div>
+
+</section>
+
+<!-- ДОСТИЖЕНИЯ -->
+
+<section id="page-achievements" class="page">
+
+    <div class="page-title">🏆 Достижения</div>
+
+    <div class="panel">
+        <div class="small">КОЛЛЕКЦИЯ НАГРАД</div>
+        <h2>0 / 5</h2>
+        <p class="description">
+            Предварительная коллекция достижений.
+        </p>
+    </div>
+
+    <div class="achievement locked">
+        <h3>🔰 Первый контакт</h3>
+        <p class="description">
+            Впервые активировать систему.
+        </p>
+    </div>
+
+    <div class="achievement locked">
+        <h3>🤝 Свой человек</h3>
+        <p class="description">
+            Получить I уровень допуска.
+        </p>
+    </div>
+
+    <div class="achievement locked">
+        <h3>🛡️ Доверенное лицо</h3>
+        <p class="description">
+            Получить II уровень допуска.
+        </p>
+    </div>
+
+    <div class="achievement locked">
+        <h3>🧠 Контакт с интеллектом</h3>
+        <p class="description">
+            Разблокировать Нейроядро.
+        </p>
+    </div>
+
+    <div class="achievement locked">
+        <h3>👑 Абсолютное доверие</h3>
+        <p class="description">
+            Получить V уровень допуска.
+        </p>
+    </div>
+
+</section>
+
+<!-- ЗАДАНИЯ -->
+
+<section id="page-tasks" class="page">
+
+    <div class="page-title">🎯 Задания</div>
+
+    <div class="panel">
+        <h2>Повышение уровня допуска</h2>
+
+        <p class="description">
+            Подписывайся на социальные сети
+            создателя и открывай новые возможности.
+        </p>
+
+        <div class="progress">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="small">ПРОГРЕСС ПОКА НЕ СИНХРОНИЗИРОВАН</div>
+    </div>
+
+    <div class="task">
+        <h3>🔵 Telegram</h3>
+        <p class="description">Подписаться на канал.</p>
+
+        <button class="action-button"
+            onclick="openTelegram('https://t.me/sergojarit')">
+            Перейти к каналу
+        </button>
+    </div>
+
+    <div class="task">
+        <h3>🟣 Twitch</h3>
+        <p class="description">Подписаться на канал создателя.</p>
+
+        <button class="action-button"
+            onclick="openLink('https://www.twitch.tv/626_sergo')">
+            Перейти к каналу
+        </button>
+    </div>
+
+    <div class="task">
+        <h3>🔴 YouTube</h3>
+        <p class="description">Задание в разработке.</p>
+    </div>
+
+    <div class="task">
+        <h3>⚫ TikTok</h3>
+        <p class="description">Задание в разработке.</p>
+    </div>
+
+    <div class="task">
+        <h3>🟠 Likee</h3>
+        <p class="description">Задание в разработке.</p>
+    </div>
+
+    <button class="action-button"
+        onclick="coming('Проверка подписок')">
+        Проверить выполнение заданий
+    </button>
+
+</section>
+
+<!-- ЛИЧНЫЙ КАБИНЕТ -->
+
+<section id="page-profile" class="page">
+
+    <div class="page-title">👤 Личный кабинет</div>
+
+    <div class="panel">
+
+        <div class="profile">
+            <img class="avatar" alt="Аватар">
+
+            <div class="profile-info">
+                <h2 id="profile-name">Неизвестный агент</h2>
+                <div id="profile-username" class="purple">
+                    Не указан
+                </div>
+            </div>
+        </div>
+
+        <br>
+
+        <div class="small">TELEGRAM ID</div>
+        <h3 id="profile-id">Не определён</h3>
+
+        <br>
+
+        <div class="small">УРОВЕНЬ ДОПУСКА</div>
+        <h3>0 — Посторонний</h3>
+
+        <br>
+
+        <div class="small">СТАТУС ПРОФИЛЯ</div>
+        <h3>Демонстрационный</h3>
+
+    </div>
+
+    <div class="grid">
+
+        <button class="tile" onclick="showPage('achievements')">
+            <span class="emoji">🏆</span>
+            Достижения
+        </button>
+
+        <button class="tile" onclick="showPage('tasks')">
+            <span class="emoji">🎯</span>
+            Задания
+        </button>
+
+    </div>
+
+    <button class="action-button" onclick="closeApp()">
+        💬 Вернуться в чат с ботом
+    </button>
+
+</section>
+
+<!-- ВЕРСИЯ СИСТЕМЫ -->
 
 <div class="footer">
-    TAVOROT SYSTEM • V0.1 ALPHA
+    TAVOROT SYSTEM • V0.2 ALPHA
 </div>
 
-<div class="nav">
+<!-- НИЖНЯЯ НАВИГАЦИЯ -->
 
-    <button class="active" onclick="window.scrollTo(0,0)">
+<nav class="nav">
+
+    <button data-page="home" class="active"
+        onclick="showPage('home')">
         <span>🏠</span>Главная
     </button>
 
-    <button onclick="coming('Игры')">
+    <button data-page="games"
+        onclick="showPage('games')">
         <span>🎮</span>Игры
     </button>
 
-    <button onclick="locked()">
+    <button data-page="neuro"
+        onclick="showPage('neuro')">
         <span>🧠</span>Нейроядро
     </button>
 
-    <button onclick="coming('Награды')">
+    <button data-page="achievements"
+        onclick="showPage('achievements')">
         <span>🏆</span>Награды
     </button>
 
-    <button onclick="coming('Профиль')">
+    <button data-page="profile"
+        onclick="showPage('profile')">
         <span>👤</span>Профиль
     </button>
 
-</div>
-
-<script>
-const tg = window.Telegram?.WebApp;
-
-if (tg) {
-    tg.ready();
-    tg.expand();
-
-    const user = tg.initDataUnsafe?.user;
-
-    if (user && user.first_name) {
-        document.getElementById("username").textContent =
-            "Агент " + user.first_name;
-    }
-}
-
-function notify(message) {
-    if (tg && tg.initData && tg.isVersionAtLeast("6.2")) {
-        tg.showAlert(message);
-    } else {
-        alert(message);
-    }
-}
-
-function coming(section) {
-    notify(section + " — модуль находится в разработке.");
-}
-
-function locked() {
-    notify("Доступ запрещён. Необходим III уровень допуска. Модуль находится в разработке.");
-}
-</script>
+</nav>
 
 </body>
 </html>
