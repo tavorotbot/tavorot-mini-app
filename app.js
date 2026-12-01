@@ -179,3 +179,35 @@ function closeApp() {
         notify("Приложение открыто вне Telegram.");
     }
 }
+
+
+// Подключение к серверу TAVOROT
+
+const API_URL = "https://hook.eu1.make.com/thb7sgkxoo3ywm27dzu1h97q9wni5pxl";
+
+async function testAPI() {
+    try {
+        const response = await fetch(
+            API_URL + "?action=test"
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        notify(
+            "🟢 Связь с сервером установлена\n\n" +
+            "Система: " + data.system + "\n" +
+            "Версия API: " + data.version
+        );
+
+    } catch (error) {
+        notify(
+            "🔴 Ошибка подключения\n\n" +
+            error.message
+        );
+    }
+}
+
