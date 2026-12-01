@@ -221,6 +221,20 @@ const SERVER_URL =
 function updateHomeProfile(profile) {
     const level = Number(profile.access_level);
     const romanLevels = ["0", "I", "II", "III", "IV", "V"];
+    
+    const profileLevel = document.getElementById("profile-access-level");
+    const profileStatus = document.getElementById("profile-auth-status");
+
+    if (profileLevel) {
+        profileLevel.textContent = "Уровень допуска " + romanLevels[level];
+        profileLevel.style.color = "#c5a5ff";
+    }
+
+    if (profileStatus) {
+        profileStatus.textContent = "● Личность подтверждена";
+        profileStatus.style.color = "#68dc99";
+    }
+
 
     const levelElement = document.getElementById("home-access-level");
     const statusElement = document.getElementById("home-auth-status");
@@ -295,6 +309,20 @@ updateHomeProfile(currentProfile);
     
 } catch (error) {
     currentProfile = null;
+        
+    const profileLevel = document.getElementById("profile-access-level");
+    const profileStatus = document.getElementById("profile-auth-status");
+
+    if (profileLevel) {
+        profileLevel.textContent = "Уровень не определён";
+        profileLevel.style.color = "#ff8585";
+    }
+
+    if (profileStatus) {
+        profileStatus.textContent = "● Ошибка авторизации";
+        profileStatus.style.color = "#ff8585";
+    }
+
 
     const levelElement = document.getElementById("home-access-level");
     const statusElement = document.getElementById("home-auth-status");
