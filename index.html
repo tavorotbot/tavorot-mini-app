@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAVOROT SYSTEM</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101014;
+    color: #ffffff;
+    padding: 20px 16px 100px;
+}
+
+.header {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.logo {
+    font-size: 46px;
+    color: #a879ff;
+    font-weight: 900;
+    text-shadow: 0 0 25px #8247df;
+}
+
+.subtitle {
+    color: #96909f;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+.status {
+    color: #68dc99;
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.panel {
+    background: linear-gradient(135deg, #24202d, #19191f);
+    border: 1px solid #393144;
+    border-radius: 18px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.small {
+    color: #a39baa;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+h2 {
+    margin: 10px 0;
+    font-size: 23px;
+}
+
+.purple {
+    color: #b48aff;
+}
+
+.progress {
+    display: flex;
+    gap: 6px;
+    margin: 18px 0 10px;
+}
+
+.progress span {
+    flex: 1;
+    height: 6px;
+    border-radius: 5px;
+    background: #40374d;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.tile {
+    background: #1d1b24;
+    border: 1px solid #332c40;
+    border-radius: 16px;
+    padding: 22px 10px;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tile:active {
+    background: #38294f;
+    transform: scale(0.97);
+}
+
+.emoji {
+    display: block;
+    font-size: 29px;
+    margin-bottom: 12px;
+}
+
+.neuro {
+    width: 100%;
+    border: 1px solid #7651ae;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #38234f, #21182e);
+    color: white;
+    padding: 22px;
+    text-align: left;
+    font-size: 18px;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+.neuro small {
+    display: block;
+    margin-top: 8px;
+    color: #bca6d9;
+}
+
+.nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    background: #18171f;
+    border-top: 1px solid #3b304a;
+    padding: 14px 0;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+.nav button {
+    background: none;
+    border: none;
+    color: #a49bad;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.nav button span {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.nav .active {
+    color: #b48aff;
+}
+
+.footer {
+    text-align: center;
+    color: #696270;
+    font-size: 10px;
+    margin-top: 25px;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">TAVOROT</div>
+    <div class="subtitle">S Y S T E M</div>
+    <div class="status">● СИСТЕМА АКТИВНА</div>
+</div>
+
+<div class="panel">
+    <div class="small">ЛИЧНОЕ ДЕЛО ПОЛЬЗОВАТЕЛЯ</div>
+    <h2 id="username">Добро пожаловать, агент</h2>
+    <div class="purple">Уровень 0 — Посторонний</div>
+
+    <div class="progress">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="small">ДЕМОНСТРАЦИОННЫЙ ПРОФИЛЬ</div>
+</div>
+
+<button class="neuro" onclick="locked()">
+    🧠 НЕЙРОЯДРО
+    <small>Искусственный интеллект · 🔒 Уровень III</small>
+</button>
+
+<div class="grid">
+
+    <button class="tile" onclick="coming('Трансляции')">
+        <span class="emoji">📡</span>
+        Трансляции
+    </button>
+
+    <button class="tile" onclick="coming('Социальные сети')">
+        <span class="emoji">🌐</span>
+        Социальные сети
+    </button>
+
+    <button class="tile" onclick="coming('Досье создателя')">
+        <span class="emoji">📂</span>
+        Досье создателя
+    </button>
+
+    <button class="tile" onclick="coming('Игровой центр')">
+        <span class="emoji">🎮</span>
+        Игровой центр
+    </button>
+
+    <button class="tile" onclick="coming('Достижения')">
+        <span class="emoji">🏆</span>
+        Достижения
+    </button>
+
+    <button class="tile" onclick="coming('Задания')">
+        <span class="emoji">🎯</span>
+        Задания
+    </button>
+
+</div>
+
+<div class="footer">
+    TAVOROT SYSTEM • V0.1 ALPHA
+</div>
+
+<div class="nav">
+
+    <button class="active" onclick="window.scrollTo(0,0)">
+        <span>🏠</span>Главная
+    </button>
+
+    <button onclick="coming('Игры')">
+        <span>🎮</span>Игры
+    </button>
+
+    <button onclick="locked()">
+        <span>🧠</span>Нейроядро
+    </button>
+
+    <button onclick="coming('Награды')">
+        <span>🏆</span>Награды
+    </button>
+
+    <button onclick="coming('Профиль')">
+        <span>👤</span>Профиль
+    </button>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+
+    if (user && user.first_name) {
+        document.getElementById("username").textContent =
+            "Агент " + user.first_name;
+    }
+}
+
+function notify(message) {
+    if (tg && tg.initData && tg.isVersionAtLeast("6.2")) {
+        tg.showAlert(message);
+    } else {
+        alert(message);
+    }
+}
+
+function coming(section) {
+    notify(section + " — модуль находится в разработке.");
+}
+
+function locked() {
+    notify("Доступ запрещён. Необходим III уровень допуска. Модуль находится в разработке.");
+}
+</script>
+
+</body>
+</html>
