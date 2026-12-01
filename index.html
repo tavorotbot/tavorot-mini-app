@@ -32,19 +32,31 @@
             <img class="avatar" alt="Аватар">
             <div class="profile-info">
                 <h2 id="username">Добро пожаловать, агент</h2>
-                <div class="purple">Уровень 0 — Посторонний</div>
+                
+<div class="purple" id="home-access-level">
+    Определение уровня...
+</div>
+
+<div class="small" id="home-auth-status">
+    Проверка личности...
+</div>
+
             </div>
         </div>
 
-        <div class="progress">
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
+        
+<div class="progress" id="home-progress">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
 
-        <div class="small">ДЕМОНСТРАЦИОННЫЙ ПРОФИЛЬ</div>
+<div class="small" id="home-subscription-count">
+    ПРОВЕРКА ПОДПИСОК...
+</div>
+
     </div>
 
     <button class="neuro" onclick="showPage('neuro')">
