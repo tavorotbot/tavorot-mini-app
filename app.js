@@ -217,12 +217,22 @@ async function testAPI() {
 const SERVER_URL =
     "https://tavorot-api.rus-knyazev-2001.workers.dev";
 
-async function authorizeUser() {
+
+let currentProfile = null;
+let authorizationInProgress = false;
+
+async function authorizeUser(silent = false) {
+    if (authorizationInProgress) return;
+
+    authorizationInProgress = true;
+
     try {
         const initData = window.Telegram?.WebApp?.initData;
 
         if (!initData) {
-            notify("Откройте приложение через Telegram.");
+            if (!silent) {
+                notify("Откройте приложение через Telegram.");
+            }
             return;
         }
 
@@ -239,22 +249,42 @@ async function authorizeUser() {
         const data = await response.json();
 
         if (!response.ok || !data.authorized) {
-            throw new Error(
-                data.message || "Доступ запрещён"
+            throw new Error(data.message || "Доступ запрещён");
+        }
+
+        currentProfile = data.profile;
+
+        if (!silent) {
+            notify(
+                "🟢 Личность подтверждена\n\n" +
+                "Агент: " + data.user.first_name + "\n" +
+                "Уровень допуска: " + data.profile.access_level
             );
         }
 
-        notify(
-            "🟢 Личность подтверждена\n\n" +
-            "Агент: " + data.user.first_name + "\n" +
-            "Telegram ID: " + data.user.id + "\n\n" +
-            "Авторизация успешно пройдена."
-        );
-
     } catch (error) {
-        notify(
-            "🔴 Ошибка авторизации\n\n" +
-            error.message
-        );
+        currentProfile = null;
+
+        if (!silent) {
+            notify("🔴 Ошибка авторизации\n\n" + error.message);
+        }
+    } finally {
+        authorizationInProgress = false;
     }
+}
+
+
+// Автоматическая авторизация при открытии Mini App
+
+function initializeAuthorization() {
+    authorizeUser(true);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeAuthorization
+    );
+} else {
+    initializeAuthorization();
 }
