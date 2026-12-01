@@ -211,3 +211,50 @@ async function testAPI() {
     }
 }
 
+
+// Авторизация пользователя TAVOROT
+
+const SERVER_URL =
+    "https://tavorot-api.rus-knyazev-2001.workers.dev";
+
+async function authorizeUser() {
+    try {
+        const initData = window.Telegram?.WebApp?.initData;
+
+        if (!initData) {
+            notify("Откройте приложение через Telegram.");
+            return;
+        }
+
+        const response = await fetch(SERVER_URL + "/auth", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                initData: initData
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.authorized) {
+            throw new Error(
+                data.message || "Доступ запрещён"
+            );
+        }
+
+        notify(
+            "🟢 Личность подтверждена\n\n" +
+            "Агент: " + data.user.first_name + "\n" +
+            "Telegram ID: " + data.user.id + "\n\n" +
+            "Авторизация успешно пройдена."
+        );
+
+    } catch (error) {
+        notify(
+            "🔴 Ошибка авторизации\n\n" +
+            error.message
+        );
+    }
+}
