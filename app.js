@@ -218,7 +218,43 @@ const SERVER_URL =
     "https://tavorot-api.rus-knyazev-2001.workers.dev";
 
 
-function updateHomeProfile(profile) {
+function updateHomeProfile(profile) 
+
+function updateSubscriptionStatus(platform, status) {
+    const button = document.getElementById("sub-" + platform);
+
+    if (!button) return;
+
+    button.classList.remove(
+        "subscribed",
+        "not-subscribed",
+        "unknown"
+    );
+
+    if (status === 1) {
+        button.textContent = "✓ Подписан";
+        button.classList.add("subscribed");
+    } else if (status === 0) {
+        button.textContent = "Подписаться";
+        button.classList.add("not-subscribed");
+    } else {
+        button.textContent = "Не проверено";
+        button.classList.add("unknown");
+    }
+}
+
+function updateSocialSubscriptions(profile) {
+    updateSubscriptionStatus(
+        "telegram",
+        profile?.sub_telegram
+    );
+
+    updateSubscriptionStatus("twitch", null);
+    updateSubscriptionStatus("youtube", null);
+    updateSubscriptionStatus("tiktok", null);
+    updateSubscriptionStatus("likee", null);
+}
+{
     const level = Number(profile.access_level);
     const romanLevels = ["0", "I", "II", "III", "IV", "V"];
     
@@ -297,6 +333,7 @@ async function authorizeUser(silent = false) {
 
         currentProfile = data.profile;
 updateHomeProfile(currentProfile);
+updateSocialSubscriptions(currentProfile);
 
         if (!silent) {
             notify(
@@ -309,7 +346,7 @@ updateHomeProfile(currentProfile);
     
 } catch (error) {
     currentProfile = null;
-        
+    updateSocialSubscriptions(null);   
     const profileLevel = document.getElementById("profile-access-level");
     const profileStatus = document.getElementById("profile-auth-status");
 
