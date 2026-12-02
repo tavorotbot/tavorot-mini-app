@@ -7,8 +7,8 @@
     <title>TAVOROT SYSTEM</title>
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="style.css?v=0.2">
-    <script src="app.js?v=0.3.7" defer></script>
+    <link rel="stylesheet" href="style.css?v=0.3.8">
+    <script src="app.js?v=0.3.8" defer></script>
 </head>
 
 <body>
@@ -504,6 +504,87 @@
     </button>
 
 </nav>
+<!-- TAVOROT — универсальное всплывающее окно -->
 
+<div id="tavorot-modal"
+     class="tavorot-modal"
+     aria-hidden="true">
+
+    <div id="tavorot-modal-window"
+         class="tavorot-modal-window"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tavorot-modal-title">
+
+        <button class="tavorot-modal-close"
+                onclick="closeModal()"
+                aria-label="Закрыть окно">
+            ×
+        </button>
+
+        <div class="tavorot-modal-brand">
+            TAVOROT SYSTEM
+        </div>
+
+        <div id="tavorot-modal-icon"
+             class="tavorot-modal-icon">
+            🛡️
+        </div>
+
+        <div id="tavorot-modal-title"
+             class="tavorot-modal-title">
+            Системное уведомление
+        </div>
+
+        <div id="tavorot-modal-stats"
+             class="tavorot-modal-stats"
+             style="display: none;">
+
+            <div class="tavorot-modal-stat">
+                <div id="modal-subscription-count"
+                     class="tavorot-modal-stat-value">
+                    0 / 5
+                </div>
+
+                <div class="tavorot-modal-stat-label">
+                    Подписки
+                </div>
+            </div>
+
+            <div class="tavorot-modal-stat">
+                <div id="modal-access-level"
+                     class="tavorot-modal-stat-value">
+                    0
+                </div>
+
+                <div class="tavorot-modal-stat-label">
+                    Уровень допуска
+                </div>
+            </div>
+
+        </div>
+
+        <div id="tavorot-modal-progress"
+             class="tavorot-modal-progress"
+             style="display: none;">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div id="tavorot-modal-message"
+             class="tavorot-modal-message">
+        </div>
+
+        <button class="tavorot-modal-confirm"
+                onclick="closeModal()">
+            Понятно
+        </button>
+
+    </div>
+
+</div>
 </body>
 </html>
