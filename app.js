@@ -301,7 +301,7 @@ function updateSocialSubscriptions(profile) {
 let currentProfile = null;
 let authorizationInProgress = false;
 
-async function authorizeUser(silent = false) {
+async function authorizeUser(silent = false, mode = "identity") {
     if (authorizationInProgress) return;
 
     authorizationInProgress = true;
@@ -336,13 +336,28 @@ async function authorizeUser(silent = false) {
 updateHomeProfile(currentProfile);
 updateSocialSubscriptions(currentProfile);
 
-        if (!silent) {
-            notify(
-                "🟢 Личность подтверждена\n\n" +
-                "Агент: " + data.user.first_name + "\n" +
-                "Уровень допуска: " + data.profile.access_level
-            );
-        }
+        
+if (!silent) {
+    const level = data.profile.access_level;
+    const romanLevels = ["0", "I", "II", "III", "IV", "V"];
+
+    if (mode === "subscriptions") {
+        notify(
+            "🛡 TAVOROT SYSTEM\n\n" +
+            "📊 РЕЗУЛЬТАТЫ ПРОВЕРКИ\n\n" +
+            "Подтверждено подписок: " + level + " из 5\n" +
+            "Уровень допуска: " + romanLevels[level] + "\n\n" +
+            "Данные профиля обновлены."
+        );
+    } else {
+        notify(
+            "🟢 Личность подтверждена\n\n" +
+            "Агент: " + data.user.first_name + "\n" +
+            "Уровень допуска: " + romanLevels[level]
+        );
+    }
+}
+
 
     
 } catch (error) {
