@@ -143,30 +143,57 @@
         Официальные социальные сети создателя.
     </p>
 
-    <button class="action-button"
+    
+<div class="social-card">
+    <div class="social-name">🟣 Twitch</div>
+    <button class="subscription-button"
+        id="sub-twitch"
         onclick="openLink('https://www.twitch.tv/626_sergo')">
-        🟣 Twitch
+        Не проверено
     </button>
+</div>
 
-    <button class="action-button"
+<div class="social-card">
+    <div class="social-name">🔵 Telegram</div>
+    <button class="subscription-button"
+        id="sub-telegram"
         onclick="openTelegram('https://t.me/sergojarit')">
-        🔵 Telegram
+        Проверка...
     </button>
+</div>
 
-    <button class="action-button"
+<div class="social-card">
+    <div class="social-name">🔴 YouTube</div>
+    <button class="subscription-button"
+        id="sub-youtube"
         onclick="coming('YouTube')">
-        🔴 YouTube
+        Не проверено
     </button>
+</div>
 
-    <button class="action-button"
+<div class="social-card">
+    <div class="social-name">⚫ TikTok</div>
+    <button class="subscription-button"
+        id="sub-tiktok"
         onclick="coming('TikTok')">
-        ⚫ TikTok
+        Не проверено
     </button>
+</div>
 
-    <button class="action-button"
+<div class="social-card">
+    <div class="social-name">🟠 Likee</div>
+    <button class="subscription-button"
+        id="sub-likee"
         onclick="coming('Likee')">
-        🟠 Likee
+        Не проверено
     </button>
+</div>
+
+<button class="action-button"
+    onclick="authorizeUser()">
+    🔄 Проверить подписки
+</button>
+
 
 </section>
 
