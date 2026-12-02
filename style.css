@@ -329,3 +329,55 @@ h3 {
         transition: none !important;
     }
 }
+
+
+/* Система социальных подписок */
+
+.social-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 14px;
+    margin: 12px 0;
+    background: linear-gradient(135deg, #24202d, #19191f);
+    border: 1px solid #393144;
+    border-radius: 16px;
+}
+
+.social-card .social-name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.subscription-button {
+    padding: 10px 12px;
+    min-width: 115px;
+    border: 1px solid #49434f;
+    border-radius: 10px;
+    background: #35313d;
+    color: #96909f;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.subscription-button.subscribed {
+    background: #173c2b;
+    border-color: #347d55;
+    color: #68dc99;
+}
+
+.subscription-button.not-subscribed {
+    background: #482126;
+    border-color: #8c3942;
+    color: #ff8585;
+}
+
+.subscription-button.unknown {
+    background: #35313d;
+    border-color: #49434f;
+    color: #96909f;
+}
