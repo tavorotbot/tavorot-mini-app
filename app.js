@@ -218,7 +218,7 @@ const SERVER_URL =
     "https://tavorot-api.rus-knyazev-2001.workers.dev";
 
 
-function updateHomeProfile(profile) 
+ 
 
 function updateSubscriptionStatus(platform, status) {
     const button = document.getElementById("sub-" + platform);
@@ -252,9 +252,10 @@ function updateSocialSubscriptions(profile) {
     updateSubscriptionStatus("twitch", null);
     updateSubscriptionStatus("youtube", null);
     updateSubscriptionStatus("tiktok", null);
-    updateSubscriptionStatus("likee", null);
+        updateSubscriptionStatus("likee", null);
 }
-{
+
+    function updateHomeProfile(profile) {
     const level = Number(profile.access_level);
     const romanLevels = ["0", "I", "II", "III", "IV", "V"];
     
