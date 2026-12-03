@@ -75,6 +75,10 @@ function showPage(pageId) {
         return;
     }
 
+    if (isDossierPageActive() && pageId !== "dossier") {
+        clearDossier();
+    }
+
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
     });
@@ -98,9 +102,12 @@ function showPage(pageId) {
         }
     }
 
+    if (pageId === "dossier") {
+        loadDossier();
+    }
+
     vibrate();
 }
-
 // Кнопка возврата Telegram
 
 if (tg?.isVersionAtLeast("6.1")) {
@@ -614,6 +621,17 @@ applySubscriptionCheckState(
     data.subscription_check
 );
         currentProfile = data.profile;
+        if (
+    isDossierPageActive() &&
+    (
+        !Number.isInteger(currentProfile?.access_level) ||
+        currentProfile.access_level < 1 ||
+        currentProfile.access_level > 5
+    )
+) {
+    clearDossier();
+    setDossierState("locked");
+}
 updateHomeProfile(currentProfile);
 updateSocialSubscriptions(currentProfile);
 
@@ -715,6 +733,11 @@ if (checkMessage) {
         "Повторите попытку позже.";
 }
     currentProfile = null;
+        if (isDossierPageActive()) {
+    showDossierError(
+        "Не удалось подтвердить уровень допуска."
+    );
+}
     updateSocialSubscriptions(null);   
     const profileLevel = document.getElementById("profile-access-level");
     const profileStatus = document.getElementById("profile-auth-status");
@@ -867,4 +890,362 @@ async function testProtectedContent() {
     } catch {
         alert("Protected content request failed");
     }
+}
+/* ========================================
+   TAVOROT SYSTEM — PROTECTED DOSSIER
+======================================== */
+
+let dossierData = null;
+let dossierRequestController = null;
+let dossierRequestVersion = 0;
+let dossierWarningAccepted = false;
+
+function isDossierPageActive() {
+    return document
+        .getElementById("page-dossier")
+        ?.classList.contains("active") === true;
+}
+
+function setDossierState(state) {
+    const states = [
+        "loading",
+        "locked",
+        "warning",
+        "archive",
+        "reader",
+        "error"
+    ];
+
+    states.forEach(name => {
+        const element = document.getElementById(
+            "dossier-" + name
+        );
+
+        if (element) {
+            element.hidden = name !== state;
+        }
+    });
+}
+
+function clearDossier() {
+    dossierRequestVersion++;
+
+    if (dossierRequestController) {
+        dossierRequestController.abort();
+        dossierRequestController = null;
+    }
+
+    dossierData = null;
+    dossierWarningAccepted = false;
+
+    const elements = [
+        "dossier-title",
+        "dossier-object",
+        "dossier-classification",
+        "dossier-count",
+        "dossier-items",
+        "dossier-document-content"
+    ];
+
+    elements.forEach(id => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.replaceChildren();
+        }
+    });
+
+    setDossierState("loading");
+}
+
+function showDossierError(message) {
+    clearDossier();
+
+    const element = document.getElementById(
+        "dossier-error-message"
+    );
+
+    if (element) {
+        element.textContent = message;
+    }
+
+    setDossierState("error");
+}
+
+async function loadDossier() {
+    if (!isDossierPageActive()) return;
+
+    clearDossier();
+
+    const requestVersion = dossierRequestVersion;
+
+    const initData = window.Telegram?.WebApp?.initData;
+
+    if (!initData) {
+        showDossierError(
+            "Откройте приложение через Telegram."
+        );
+        return;
+    }
+
+    const controller = new AbortController();
+
+    dossierRequestController = controller;
+
+    try {
+        const response = await fetch(
+            SERVER_URL + "/content",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                cache: "no-store",
+                signal: controller.signal,
+                body: JSON.stringify({
+                    initData: initData,
+                    section: "dossier"
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            requestVersion !== dossierRequestVersion ||
+            !isDossierPageActive()
+        ) {
+            return;
+        }
+
+        if (
+            response.status === 403 &&
+            data.authorized === true &&
+            data.access?.allowed === false
+        ) {
+            setDossierState("locked");
+            return;
+        }
+
+        if (response.status === 401) {
+            showDossierError(
+                "Сессия авторизации недействительна. " +
+                "Откройте приложение заново."
+            );
+            return;
+        }
+
+        if (response.status === 503) {
+            showDossierError(
+                "Личное дело временно недоступно."
+            );
+            return;
+        }
+
+        if (
+            !response.ok ||
+            data.success !== true ||
+            data.authorized !== true ||
+            data.access?.allowed !== true ||
+            data.access?.section !== "dossier" ||
+            !Array.isArray(data.content?.items)
+        ) {
+            throw new Error("Invalid dossier response");
+        }
+
+        dossierData = data.content;
+
+        setDossierState("warning");
+
+    } catch (error) {
+        if (
+            error.name === "AbortError" ||
+            requestVersion !== dossierRequestVersion ||
+            !isDossierPageActive()
+        ) {
+            return;
+        }
+
+        showDossierError(
+            "Не удалось загрузить личное дело. " +
+            "Повторите попытку позже."
+        );
+
+    } finally {
+        if (dossierRequestController === controller) {
+            dossierRequestController = null;
+        }
+    }
+}
+
+function acceptDossierWarning() {
+    if (
+        !isDossierPageActive() ||
+        !dossierData
+    ) {
+        return;
+    }
+
+    dossierWarningAccepted = true;
+
+    renderDossierArchive();
+
+    vibrate();
+}
+
+function renderDossierArchive() {
+    if (
+        !isDossierPageActive() ||
+        !dossierData ||
+        !dossierWarningAccepted
+    ) {
+        return;
+    }
+
+    document.getElementById(
+        "dossier-title"
+    ).textContent = "📂 " + dossierData.title;
+
+    document.getElementById(
+        "dossier-object"
+    ).textContent = dossierData.content;
+
+    document.getElementById(
+        "dossier-classification"
+    ).textContent = dossierData.classification;
+
+    const items = dossierData.items;
+
+    document.getElementById(
+        "dossier-count"
+    ).textContent = String(items.length).padStart(2, "0");
+
+    const container = document.getElementById(
+        "dossier-items"
+    );
+
+    container.replaceChildren();
+
+    items.forEach(item => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "dossier-item";
+
+        const icon = document.createElement("div");
+
+        icon.className = "dossier-item-icon";
+        icon.textContent = item.icon;
+
+        const info = document.createElement("div");
+
+        info.className = "dossier-item-info";
+
+        const title = document.createElement("div");
+
+        title.className = "dossier-item-title";
+        title.textContent = item.title;
+
+        const code = document.createElement("div");
+
+        code.className = "dossier-item-code";
+
+        code.textContent =
+            "FILE_" +
+            String(item.sort_order).padStart(2, "0");
+
+        const arrow = document.createElement("div");
+
+        arrow.className = "dossier-item-arrow";
+        arrow.textContent = "›";
+
+        info.append(title, code);
+
+        button.append(icon, info, arrow);
+
+        button.addEventListener("click", () => {
+            openDossierItem(item.item_key);
+        });
+
+        container.appendChild(button);
+    });
+
+    setDossierState("archive");
+
+    window.scrollTo(0, 0);
+}
+
+function openDossierItem(itemKey) {
+    if (
+        !isDossierPageActive() ||
+        !dossierData ||
+        !dossierWarningAccepted
+    ) {
+        return;
+    }
+
+    const item = dossierData.items.find(
+        entry => entry.item_key === itemKey
+    );
+
+    if (!item) return;
+
+    renderDossierText(item.content);
+
+    setDossierState("reader");
+
+    window.scrollTo(0, 0);
+
+    vibrate();
+}
+
+function backToDossierArchive() {
+    if (
+        !isDossierPageActive() ||
+        !dossierData ||
+        !dossierWarningAccepted
+    ) {
+        return;
+    }
+
+    document.getElementById(
+        "dossier-document-content"
+    ).replaceChildren();
+
+    setDossierState("archive");
+
+    window.scrollTo(0, 0);
+
+    vibrate();
+}
+
+function renderDossierText(content) {
+    const container = document.getElementById(
+        "dossier-document-content"
+    );
+
+    container.replaceChildren();
+
+    const parts = String(content ?? "").split(
+        /(\*\*[\s\S]+?\*\*)/g
+    );
+
+    parts.forEach(part => {
+        if (
+            part.startsWith("**") &&
+            part.endsWith("**") &&
+            part.length > 4
+        ) {
+            const strong = document.createElement("strong");
+
+            strong.textContent = part.slice(2, -2);
+
+            container.appendChild(strong);
+
+        } else {
+            container.appendChild(
+                document.createTextNode(part)
+            );
+        }
+    });
 }
