@@ -626,3 +626,114 @@ h3 {
         background: #a879ff;
     }
 }
+
+/* SUBSCRIPTION CHECK PANEL */
+
+.subscription-check-panel {
+    margin-top: 20px;
+    padding: 18px;
+    background: #17171e;
+    border: 1px solid rgba(168, 121, 255, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(168, 121, 255, 0.06);
+}
+
+.subscription-check-title {
+    color: #a879ff;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.subscription-check-label {
+    color: #9696a5;
+    font-size: 12px;
+    text-align: center;
+}
+
+.subscription-last-check {
+    color: #e5e5ed;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 6px;
+    margin-bottom: 18px;
+}
+
+.subscription-cooldown {
+    padding: 16px;
+    margin-bottom: 16px;
+    background: rgba(168, 121, 255, 0.06);
+    border-radius: 12px;
+}
+
+.subscription-cooldown[hidden] {
+    display: none;
+}
+
+.subscription-timer {
+    color: #a879ff;
+    font-size: 36px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    margin: 10px 0 14px;
+    text-shadow: 0 0 16px rgba(168, 121, 255, 0.3);
+}
+
+.subscription-progress {
+    width: 100%;
+    height: 5px;
+    background: #30283c;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.subscription-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #8655df, #bc94ff);
+    border-radius: 10px;
+    transition: width 0.3s linear;
+}
+
+#subscription-check-button {
+    width: 100%;
+}
+
+#subscription-check-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    animation: none;
+    box-shadow: none;
+    transform: none;
+}
+
+.subscription-check-message {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    color: #9696a5;
+}
+
+.subscription-check-message:empty {
+    display: none;
+}
+
+.subscription-check-message.success {
+    color: #55d68b;
+}
+
+.subscription-check-message.warning {
+    color: #e5b85c;
+}
+
+.subscription-check-message.error {
+    color: #ff626e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .subscription-progress-fill {
+        transition: none;
+    }
+}
