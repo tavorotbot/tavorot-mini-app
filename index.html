@@ -7,8 +7,8 @@
     <title>TAVOROT SYSTEM</title>
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="style.css?v=0.3.11">
-    <script src="app.js?v=0.3.11" defer></script>
+    <link rel="stylesheet" href="style.css?v=0.3.12">
+    <script src="app.js?v=0.3.12" defer></script>
 </head>
 
 <body>
@@ -247,8 +247,23 @@
 
     <div class="page-title">📂 Досье создателя</div>
 
-    <div class="panel">
+    <!-- Проверка доступа -->
+
+    <div id="dossier-loading" class="panel">
+        <div class="small">TAVOROT SECURITY SYSTEM</div>
+
+        <h2>🛡️ Проверка доступа</h2>
+
+        <p class="description">
+            Ожидание подтверждения уровня допуска.
+        </p>
+    </div>
+
+    <!-- Ограниченный доступ -->
+
+    <div id="dossier-locked" class="panel" hidden>
         <div class="small">ЛИЧНОЕ ДЕЛО №626</div>
+
         <h2>🔒 Ограниченный доступ</h2>
 
         <p class="description">
@@ -256,9 +271,148 @@
             создателя необходим I уровень допуска.
         </p>
 
-        <button class="action-button" onclick="closeApp()">
-            Открыть чат с ботом
+        <button class="action-button"
+                onclick="showPage('socials')">
+            🔓 Повысить уровень допуска
         </button>
+    </div>
+
+    <!-- Предупреждение системы -->
+
+    <div id="dossier-warning"
+         class="dossier-warning" hidden>
+
+        <div class="dossier-warning-icon">⚠️</div>
+
+        <div class="dossier-warning-title">
+            ВНИМАНИЕ
+        </div>
+
+        <div class="dossier-warning-code">
+            ПРОТОКОЛ БЕЗОПАСНОСТИ №626
+        </div>
+
+        <div class="dossier-warning-text">
+
+            <p>
+                Вы получили доступ к засекреченным
+                материалам о создателе.
+            </p>
+
+            <p>
+                Копирование, распространение и передача
+                информации третьим лицам категорически
+                не приветствуются.
+            </p>
+
+            <p>
+                В случае утечки информации я вас найду.
+            </p>
+
+            <p>
+                Как именно — пока не придумал.
+                Но я работаю над этим.
+            </p>
+
+        </div>
+
+        <div class="dossier-warning-signature">
+            С уважением, Таворот-бот.
+        </div>
+
+        <button class="action-button"
+                onclick="acceptDossierWarning()">
+            🔓 Принимаю риск
+        </button>
+
+        <button class="dossier-secondary-button"
+                onclick="showPage('home')">
+            Я ещё хочу пожить
+        </button>
+
+        <div class="dossier-warning-footer">
+            СИСТЕМА НАБЛЮДЕНИЯ АКТИВНА
+        </div>
+
+    </div>
+
+    <!-- Архив досье -->
+
+    <div id="dossier-archive" hidden>
+
+        <div class="dossier-header">
+
+            <div class="small">
+                АРХИВ ЗАЩИЩЁННЫХ ДАННЫХ
+            </div>
+
+            <h2 id="dossier-title"></h2>
+
+            <div id="dossier-object"></div>
+
+            <div class="dossier-status">
+                🟢 Статус: рассекречено
+            </div>
+
+            <div id="dossier-classification"></div>
+
+        </div>
+
+        <div class="dossier-list-heading">
+            МАТЕРИАЛЫ ЛИЧНОГО ДЕЛА
+            <span id="dossier-count"></span>
+        </div>
+
+        <div id="dossier-items"
+             class="dossier-items">
+        </div>
+
+        <div class="dossier-footer">
+            🔒 PROTECTED BY TAVOROT SYSTEM
+        </div>
+
+    </div>
+
+    <!-- Чтение подраздела -->
+
+    <div id="dossier-reader" hidden>
+
+        <button class="dossier-secondary-button"
+                onclick="backToDossierArchive()">
+            ← К материалам личного дела
+        </button>
+
+        <div class="dossier-document">
+
+            <div id="dossier-document-content"></div>
+
+        </div>
+
+        <button class="dossier-secondary-button"
+                onclick="backToDossierArchive()">
+            ← Вернуться к досье
+        </button>
+
+    </div>
+
+    <!-- Ошибка загрузки -->
+
+    <div id="dossier-error" class="panel" hidden>
+
+        <div class="small">SYSTEM ERROR</div>
+
+        <h2>⚠️ Ошибка доступа</h2>
+
+        <p id="dossier-error-message"
+           class="description">
+            Не удалось загрузить личное дело.
+        </p>
+
+        <button class="action-button"
+                onclick="loadDossier()">
+            🔄 Повторить попытку
+        </button>
+
     </div>
 
 </section>
