@@ -444,7 +444,10 @@ async function authorizeUser(silent = false, mode = "identity") {
         if (!response.ok || !data.authorized) {
             throw new Error(data.message || "Доступ запрещён");
         }
-
+console.log(
+    "TAVOROT_SUBSCRIPTION_CHECK",
+    data.subscription_check
+);
         currentProfile = data.profile;
 updateHomeProfile(currentProfile);
 updateSocialSubscriptions(currentProfile);
