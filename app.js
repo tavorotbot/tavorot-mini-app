@@ -453,10 +453,15 @@ function renderSubscriptionTimer() {
         String(minutes).padStart(2, "0") + ":" +
         String(seconds).padStart(2, "0");
 
-    const percent = Math.min(
-        100,
-        remaining / subscriptionCooldownSeconds * 100
-    );
+    const remainingPrecise = Math.max(
+    0,
+    (subscriptionDeadline - performance.now()) / 1000
+);
+
+const percent = Math.min(
+    100,
+    remainingPrecise / subscriptionCooldownSeconds * 100
+);
 
     progress.style.width = percent + "%";
 
@@ -522,7 +527,7 @@ function applySubscriptionCheckState(state) {
     if (remaining > 0) {
         subscriptionTimerInterval = setInterval(
             renderSubscriptionTimer,
-            250
+            50
         );
     }
 
