@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Подключение Telegram
 
 function initializeTelegram() {
-    if (!tg) return;
+if (!tg) return;
 
     tg.ready();
     tg.expand();
@@ -414,10 +414,168 @@ function updateSocialSubscriptions(profile) {
 let currentProfile = null;
 let authorizationInProgress = false;
 
+let subscriptionTimerInterval = null;
+let subscriptionDeadline = 0;
+let subscriptionCooldownSeconds = 30;
+
+function renderSubscriptionTimer() {
+    const button = document.getElementById(
+        "subscription-check-button"
+    );
+
+    const panel = document.getElementById(
+        "subscription-cooldown"
+    );
+
+    const timer = document.getElementById(
+        "subscription-timer"
+    );
+
+    const progress = document.getElementById(
+        "subscription-progress-fill"
+    );
+
+    if (!button || !panel || !timer || !progress) {
+        return;
+    }
+
+    const remaining = Math.max(
+        0,
+        Math.ceil(
+            (subscriptionDeadline - performance.now()) / 1000
+        )
+    );
+
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+
+    timer.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+    const percent = Math.min(
+        100,
+        remaining / subscriptionCooldownSeconds * 100
+    );
+
+    progress.style.width = percent + "%";
+
+    panel.hidden = remaining === 0;
+
+    button.disabled =
+        remaining > 0 || authorizationInProgress;
+
+    button.textContent = remaining > 0
+        ? "⏳ Ожидание проверки"
+        : authorizationInProgress
+            ? "⏳ Проверка..."
+            : "🔄 Проверить подписки";
+
+    if (remaining === 0) {
+        clearInterval(subscriptionTimerInterval);
+        subscriptionTimerInterval = null;
+    }
+}
+
+function applySubscriptionCheckState(state) {
+    if (!state || typeof state !== "object") {
+        return;
+    }
+
+    const cooldown = Number(state.cooldown_seconds);
+    const remaining = Number(state.remaining_seconds);
+
+    if (
+        !Number.isFinite(cooldown) ||
+        cooldown <= 0 ||
+        !Number.isFinite(remaining) ||
+        remaining < 0
+    ) {
+        return;
+    }
+
+    subscriptionCooldownSeconds = cooldown;
+
+    subscriptionDeadline =
+        performance.now() + remaining * 1000;
+
+    const lastCheck = document.getElementById(
+        "subscription-last-check"
+    );
+
+    if (lastCheck) {
+        const date = state.last_check
+            ? new Date(
+                state.last_check.replace(" ", "T") + "Z"
+            )
+            : null;
+
+        lastCheck.textContent =
+            date && Number.isFinite(date.getTime())
+                ? date.toLocaleString("ru-RU")
+                : "Ещё не проверено";
+    }
+
+    clearInterval(subscriptionTimerInterval);
+    subscriptionTimerInterval = null;
+
+    if (remaining > 0) {
+        subscriptionTimerInterval = setInterval(
+            renderSubscriptionTimer,
+            250
+        );
+    }
+
+    renderSubscriptionTimer();
+}
+
+function showSubscriptionCheckResult(state) {
+    const message = document.getElementById(
+        "subscription-check-message"
+    );
+
+    if (!message) return;
+
+    message.className = "subscription-check-message";
+
+    switch (state?.status) {
+        case "checked":
+            message.textContent =
+                "✓ Подписка Telegram успешно проверена.";
+            message.classList.add("success");
+            break;
+
+        case "cooldown":
+            message.textContent =
+                "⏳ Отображаются сохранённые данные подписки.";
+            message.classList.add("warning");
+            break;
+
+        case "error":
+            message.textContent =
+                "⚠ Telegram временно недоступен. " +
+                "Последние подтверждённые данные сохранены.";
+            message.classList.add("error");
+            break;
+
+        case "superseded":
+            message.textContent =
+                "⏳ Запущена более новая проверка подписки.";
+            message.classList.add("warning");
+            break;
+
+        default:
+            message.textContent =
+                "Не удалось получить состояние проверки.";
+            message.classList.add("warning");
+    }
+}
+
 async function authorizeUser(silent = false, mode = "identity") {
     if (authorizationInProgress) return;
 
     authorizationInProgress = true;
+    renderSubscriptionTimer();
 
     try {
         const initData = window.Telegram?.WebApp?.initData;
@@ -444,8 +602,10 @@ async function authorizeUser(silent = false, mode = "identity") {
         if (!response.ok || !data.authorized) {
             throw new Error(data.message || "Доступ запрещён");
         }
-console.log(
-    "TAVOROT_SUBSCRIPTION_CHECK",
+applySubscriptionCheckState(
+    data.subscription_check
+);
+        showSubscriptionCheckResult(
     data.subscription_check
 );
         currentProfile = data.profile;
@@ -457,16 +617,70 @@ if (!silent) {
     const level = Number(data.profile.access_level);
 
     if (mode === "subscriptions") {
-        notify(
-            "Данные профиля обновлены.",
-            {
-                type: "success",
-                title: "Проверка завершена",
-                icon: "✓",
-                level: level
-            }
-        );
-    } else {
+
+    const state = data.subscription_check;
+
+    switch (state?.status) {
+
+        case "checked":
+            notify(
+                "Подписка Telegram успешно проверена.",
+                {
+                    type: "success",
+                    title: "Проверка завершена",
+                    icon: "✓",
+                    level: level
+                }
+            );
+            break;
+
+        case "cooldown":
+            notify(
+                "Повторная проверка доступна через " +
+                state.remaining_seconds + " сек.",
+                {
+                    type: "info",
+                    title: "Ожидание проверки",
+                    icon: "⏳"
+                }
+            );
+            break;
+
+        case "error":
+            notify(
+                "Не удалось проверить подписку Telegram. " +
+                "Последние подтверждённые данные сохранены.",
+                {
+                    type: "error",
+                    title: "Сервис недоступен",
+                    icon: "⚠️"
+                }
+            );
+            break;
+
+        case "superseded":
+            notify(
+                "Запущена более новая проверка подписки.",
+                {
+                    type: "info",
+                    title: "Обновление данных",
+                    icon: "🔄"
+                }
+            );
+            break;
+
+        default:
+            notify(
+                "Не удалось определить результат проверки.",
+                {
+                    type: "error",
+                    title: "Ошибка проверки",
+                    icon: "⚠️"
+                }
+            );
+    }
+
+} else {
         notify(
             "Агент: " + data.user.first_name +
             "\nАвторизация успешно завершена.",
@@ -483,6 +697,18 @@ if (!silent) {
 
     
 } catch (error) {
+        const checkMessage = document.getElementById(
+    "subscription-check-message"
+);
+
+if (checkMessage) {
+    checkMessage.className =
+        "subscription-check-message error";
+
+    checkMessage.textContent =
+        "Не удалось обновить данные. " +
+        "Повторите попытку позже.";
+}
     currentProfile = null;
     updateSocialSubscriptions(null);   
     const profileLevel = document.getElementById("profile-access-level");
@@ -537,6 +763,7 @@ if (!silent) {
 }
     } finally {
         authorizationInProgress = false;
+        renderSubscriptionTimer();
     }
 }
 
