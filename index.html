@@ -189,10 +189,54 @@
     </button>
 </div>
 
-<button class="action-button"
-    onclick="authorizeUser(false, 'subscriptions')">
-    🔄 Проверить подписки
-</button>
+<div class="subscription-check-panel">
+
+    <div class="subscription-check-title">
+        🛡️ Контроль подписок
+    </div>
+
+    <div class="subscription-check-label">
+        Последняя успешная проверка
+    </div>
+
+    <div id="subscription-last-check"
+        class="subscription-last-check">
+        Нет данных
+    </div>
+
+    <div id="subscription-cooldown"
+        class="subscription-cooldown"
+        hidden>
+
+        <div class="subscription-check-label">
+            До следующей проверки
+        </div>
+
+        <div id="subscription-timer"
+            class="subscription-timer">
+            00:00
+        </div>
+
+        <div class="subscription-progress">
+            <div id="subscription-progress-fill"
+                class="subscription-progress-fill">
+            </div>
+        </div>
+
+    </div>
+
+    <button class="action-button"
+        id="subscription-check-button"
+        onclick="authorizeUser(false, 'subscriptions')">
+        🔄 Проверить подписки
+    </button>
+
+    <div id="subscription-check-message"
+        class="subscription-check-message"
+        role="status">
+    </div>
+
+</div>
 
 
 </section>
