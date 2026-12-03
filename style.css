@@ -737,3 +737,264 @@ h3 {
         transition: none;
     }
 }
+
+/* ========================================
+   TAVOROT SYSTEM — PROTECTED DOSSIER
+======================================== */
+
+#page-dossier [hidden] {
+    display: none !important;
+}
+
+/* Предупреждение системы */
+
+.dossier-warning {
+    padding: 24px 18px;
+    background: linear-gradient(
+        145deg,
+        #211c24,
+        #15141c
+    );
+    border: 1px solid #80602e;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 24px rgba(234, 183, 93, 0.08);
+}
+
+.dossier-warning-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    animation: dossierWarningPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes dossierWarningPulse {
+    0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 4px #a87933);
+    }
+
+    50% {
+        transform: scale(1.12);
+        filter: drop-shadow(0 0 14px #eab75d);
+    }
+}
+
+.dossier-warning-title {
+    color: #eab75d;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.dossier-warning-code {
+    margin-top: 8px;
+    color: #a99a85;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.dossier-warning-text {
+    margin: 22px 0;
+    padding: 12px 0;
+    border-top: 1px solid #493b30;
+    border-bottom: 1px solid #493b30;
+    color: #ddd7e5;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.dossier-warning-text p {
+    margin: 12px 0;
+}
+
+.dossier-warning-signature {
+    margin-bottom: 22px;
+    color: #a879ff;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.dossier-warning-footer {
+    margin-top: 20px;
+    color: #a99a85;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+/* Второстепенные кнопки */
+
+.dossier-secondary-button {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    background: #1b1923;
+    border: 1px solid #40364e;
+    border-radius: 12px;
+    color: #c4b5df;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.dossier-secondary-button:active {
+    background: #30243f;
+}
+
+/* Заголовок архива */
+
+.dossier-header {
+    padding: 20px;
+    background: linear-gradient(
+        145deg,
+        #21192f,
+        #17151e
+    );
+    border: 1px solid #493566;
+    border-radius: 18px;
+    box-shadow: 0 0 20px rgba(168, 121, 255, 0.07);
+}
+
+.dossier-header h2 {
+    margin: 14px 0;
+    font-size: 22px;
+    color: #f0e9ff;
+}
+
+#dossier-object {
+    color: #b4a0d4;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.dossier-status {
+    padding-top: 14px;
+    border-top: 1px solid #493566;
+    color: #52d890;
+    font-size: 13px;
+}
+
+#dossier-classification {
+    margin-top: 10px;
+    color: #a879ff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Список материалов */
+
+.dossier-list-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 24px 2px 12px;
+    color: #9c8bb7;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.dossier-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dossier-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    background: #1c1a24;
+    border: 1px solid #30293d;
+    border-radius: 14px;
+    color: #eee8f8;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.dossier-item:active {
+    background: #2b2239;
+    border-color: #a879ff;
+}
+
+.dossier-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    background: #2d243e;
+    border-radius: 10px;
+    font-size: 22px;
+}
+
+.dossier-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.dossier-item-title {
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.dossier-item-code {
+    margin-top: 5px;
+    color: #8c809f;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.dossier-item-arrow {
+    color: #a879ff;
+    font-size: 24px;
+}
+
+.dossier-footer {
+    margin: 24px 0 10px;
+    color: #776b89;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-align: center;
+}
+
+/* Просмотр документа */
+
+.dossier-document {
+    margin: 16px 0;
+    padding: 20px 16px;
+    background: #19171f;
+    border: 1px solid #40334f;
+    border-radius: 16px;
+}
+
+#dossier-document-content {
+    color: #ddd7e5;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#dossier-document-content strong {
+    color: #c7a6ff;
+    font-weight: 700;
+}
+
+/* Доступность анимаций */
+
+@media (prefers-reduced-motion: reduce) {
+    .dossier-warning-icon {
+        animation: none;
+    }
+
+    .dossier-item {
+        transition: none;
+    }
+}
