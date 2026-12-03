@@ -824,3 +824,47 @@ document.addEventListener("keydown", (event) => {
         }
     }
 });
+async function testProtectedContent() {
+    const initData = window.Telegram?.WebApp?.initData;
+
+    if (!initData) {
+        alert("Telegram authorization unavailable");
+        return;
+    }
+
+    try {
+        const results = await Promise.all(
+            ["dossier", "games", "neural_core", "unknown"]
+                .map(async section => {
+                    const response = await fetch(
+                        `${SERVER_URL}/content`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                initData,
+                                section
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    return [
+                        section,
+                        `HTTP: ${response.status}`,
+                        `Authorized: ${data.authorized}`,
+                        `Allowed: ${data.access?.allowed}`,
+                        `Content: ${Object.hasOwn(data, "content")}`
+                    ].join("\n");
+                })
+        );
+
+        alert(results.join("\n\n"));
+
+    } catch {
+        alert("Protected content request failed");
+    }
+}
