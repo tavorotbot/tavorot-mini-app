@@ -1651,3 +1651,129 @@ h3 {
         animation: none;
     }
 }
+/* ========================================
+   TAVOROT — CLASSIFIED DOCUMENT CONTENT
+======================================== */
+
+#dossier-document-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Основной текст */
+
+.document-paragraph {
+    color: #e2dce9;
+    line-height: 1.8;
+}
+
+/* Заголовки подразделов */
+
+.document-section-heading {
+    margin-top: 16px;
+    padding: 14px 0 8px;
+    border-top: 1px solid rgba(168, 121, 255, 0.3);
+    color: #c7a6ff;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.document-section-heading:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+/* Личные характеристики */
+
+.document-field {
+    padding: 10px 12px;
+    background: rgba(168, 121, 255, 0.06);
+    border: 1px solid rgba(168, 121, 255, 0.15);
+    border-radius: 8px;
+    color: #e2dce9;
+}
+
+/* Перечисления */
+
+.document-list-item {
+    padding: 8px 12px;
+    border-left: 2px solid #a879ff;
+    background: rgba(168, 121, 255, 0.05);
+    border-radius: 0 6px 6px 0;
+}
+
+/* Цитаты создателя */
+
+.document-quote {
+    margin: 8px 0;
+    padding: 16px;
+    background: rgba(168, 121, 255, 0.09);
+    border-left: 3px solid #a879ff;
+    border-radius: 0 10px 10px 0;
+    color: #d7baff;
+    font-style: italic;
+}
+
+/* Примечания Таворот-бота */
+
+.document-system-note {
+    margin-top: 12px;
+    padding: 16px;
+    background: linear-gradient(
+        135deg,
+        rgba(168, 121, 255, 0.12),
+        rgba(168, 121, 255, 0.03)
+    );
+    border: 1px solid rgba(168, 121, 255, 0.3);
+    border-radius: 10px;
+}
+
+.document-system-note strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #c7a6ff;
+    font-size: 15px;
+}
+
+/* Особые наблюдения */
+
+.document-observation {
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(168, 121, 255, 0.18);
+    border-radius: 8px;
+}
+
+.document-observation strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #c7a6ff;
+}
+
+/* Итоговый вердикт */
+
+.document-verdict {
+    padding: 10px 12px;
+    background: rgba(82, 216, 144, 0.06);
+    border: 1px solid rgba(82, 216, 144, 0.2);
+    border-radius: 8px;
+    color: #a4e8c1;
+}
+
+/* Подпись системы */
+
+.document-signature {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(168, 121, 255, 0.2);
+    color: #a99abf;
+    font-style: italic;
+    text-align: right;
+}
