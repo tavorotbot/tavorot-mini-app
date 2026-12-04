@@ -914,6 +914,7 @@ async function testProtectedContent() {
 ======================================== */
 
 let dossierData = null;
+let dossierArchiveScrollPosition = 0;
 let dossierRequestController = null;
 let dossierRequestVersion = 0;
 let dossierWarningAccepted = false;
@@ -947,6 +948,7 @@ function setDossierState(state) {
 }
 
 function clearDossier() {
+    dossierArchiveScrollPosition = 0;
     stopDossierTerminal();
     stopDossierDecoding();
     dossierRequestVersion++;
@@ -1231,7 +1233,7 @@ function openDossierItem(itemKey) {
     document.getElementById(
     "dossier-archive"
 ).classList.remove("archive-reveal");
-
+    dossierArchiveScrollPosition = window.scrollY;
     renderDossierText(item.content);
 
     setDossierState("reader");
@@ -1258,7 +1260,12 @@ function backToDossierArchive() {
 
     setDossierState("archive");
 
-    window.scrollTo(0, 0);
+    requestAnimationFrame(() => {
+    window.scrollTo({
+        top: dossierArchiveScrollPosition,
+        behavior: "instant"
+    });
+});
 
     vibrate();
 }
@@ -1340,6 +1347,16 @@ function renderDossierText(content) {
     "$1\n\n"
 )
 
+.replace(
+    /[ \t]+(\*\*«Я делаю)/g,
+    "\n\n$1"
+)
+
+.replace(
+    /[ \t]+(Сергей не измеряет близость людей)/g,
+    "\n\n$1"
+)
+
 .split(/\r?\n/)
 .map(line => line.trim());
 
@@ -1380,9 +1397,7 @@ function renderDossierText(content) {
         ) {
             className = "document-field";
 
-        } else if (
-            /^[^*]*\*\*[^*]+\*\*$/.test(line)
-        ) {
+        } else if (/^(?:[^\p{L}\p{N}*]+\s*)?\*\*[^*]+\*\*$/u.test(line)) {
             className = "document-section-heading";
 
         } else if (
