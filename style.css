@@ -998,3 +998,656 @@ h3 {
         transition: none;
     }
 }
+
+/* ========================================
+   TAVOROT — CLASSIFIED TERMINAL V0.3.13
+======================================== */
+
+.dossier-terminal {
+    position: relative;
+    overflow: hidden;
+    padding: 18px;
+    background: #09090e;
+    border: 1px solid #624582;
+    border-radius: 18px;
+    box-shadow: 0 0 25px rgba(168, 121, 255, 0.12);
+    font-family: "Courier New", monospace;
+}
+
+.terminal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #30243f;
+}
+
+.terminal-indicators {
+    display: flex;
+    gap: 6px;
+}
+
+.terminal-indicators span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.terminal-indicators span:nth-child(1) {
+    background: #ed6262;
+}
+
+.terminal-indicators span:nth-child(2) {
+    background: #eab75d;
+}
+
+.terminal-indicators span:nth-child(3) {
+    background: #52d890;
+    box-shadow: 0 0 8px #52d890;
+    animation: terminalIndicator 1.8s infinite;
+}
+
+@keyframes terminalIndicator {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+.terminal-connection {
+    color: #52d890;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.terminal-header {
+    margin-top: 20px;
+    color: #a879ff;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1px;
+    text-shadow: 0 0 12px rgba(168, 121, 255, 0.5);
+}
+
+.terminal-subtitle {
+    margin: 8px 0 20px;
+    color: #88749e;
+    font-size: 9px;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.terminal-screen {
+    position: relative;
+    min-height: 270px;
+    padding: 14px 10px;
+    background: #050508;
+    border: 1px solid #30243f;
+    border-radius: 10px;
+    color: #bda4e2;
+    font-size: 11px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    box-shadow: inset 0 0 20px rgba(168, 121, 255, 0.04);
+}
+
+.terminal-line {
+    white-space: pre-wrap;
+    min-height: 1.8em;
+}
+
+.terminal-line.success {
+    color: #52d890;
+}
+
+.terminal-line.command {
+    color: #c7a6ff;
+}
+
+.terminal-line.system {
+    color: #eab75d;
+}
+
+.terminal-cursor {
+    color: #a879ff;
+    animation: terminalCursor 0.7s steps(1) infinite;
+}
+
+@keyframes terminalCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.terminal-progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin: 18px 0 9px;
+    color: #9c8bb7;
+    font-size: 10px;
+}
+
+#dossier-terminal-percent {
+    color: #c7a6ff;
+    font-weight: 700;
+}
+
+.terminal-progress {
+    height: 5px;
+    overflow: hidden;
+    background: #251b35;
+    border-radius: 8px;
+}
+
+#dossier-terminal-progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 8px;
+    background: linear-gradient(
+        90deg,
+        #6740aa,
+        #a879ff,
+        #dfcaff
+    );
+    box-shadow: 0 0 12px #a879ff;
+    transition: width 0.18s ease-out;
+}
+
+#dossier-terminal-status {
+    min-height: 22px;
+    margin: 20px 0;
+    color: #a879ff;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 2px;
+}
+
+#dossier-terminal-status.granted {
+    color: #52d890;
+    text-shadow: 0 0 15px #52d890;
+    animation: terminalAccessGranted 0.5s ease-out;
+}
+
+@keyframes terminalAccessGranted {
+    from {
+        opacity: 0.4;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.terminal-skip {
+    width: 100%;
+    padding: 12px;
+    background: #17121f;
+    border: 1px solid #493566;
+    border-radius: 10px;
+    color: #a991c7;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.terminal-skip:active {
+    background: #30243f;
+}
+
+.terminal-footer {
+    margin-top: 18px;
+    color: #77658e;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal-cursor,
+    .terminal-indicators span,
+    #dossier-terminal-status.granted {
+        animation: none;
+    }
+
+    #dossier-terminal-progress {
+        transition: none;
+    }
+}
+/* ========================================
+   TAVOROT — CLASSIFIED ARCHIVE EFFECTS
+======================================== */
+
+.dossier-header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 22px 18px;
+    background: linear-gradient(
+        145deg,
+        #251a36,
+        #141219
+    );
+    border: 1px solid #624582;
+    border-radius: 12px;
+}
+
+/* Движущаяся цифровая сетка */
+
+.dossier-grid {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image:
+        linear-gradient(
+            rgba(168, 121, 255, 0.06) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(168, 121, 255, 0.06) 1px,
+            transparent 1px
+        );
+    background-size: 20px 20px;
+    animation: dossierGridMove 12s linear infinite;
+}
+
+@keyframes dossierGridMove {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 20px 20px;
+    }
+}
+
+/* Сканирующая полоса */
+
+.dossier-scanline {
+    position: absolute;
+    top: -60px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+        transparent,
+        rgba(168, 121, 255, 0.13)
+    );
+    border-bottom: 1px solid rgba(168, 121, 255, 0.5);
+    animation: dossierScan 5s linear infinite;
+}
+
+@keyframes dossierScan {
+    0% {
+        top: -60px;
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    65% {
+        top: 100%;
+        opacity: 1;
+    }
+
+    66%, 100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+/* Светящиеся углы */
+
+.dossier-corner {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-color: #b28aff;
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 4px #a879ff);
+    animation: dossierCornerPulse 3s ease-in-out infinite;
+}
+
+.corner-tl {
+    top: 6px;
+    left: 6px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+}
+
+.corner-tr {
+    top: 6px;
+    right: 6px;
+    border-top-width: 2px;
+    border-right-width: 2px;
+}
+
+.corner-bl {
+    bottom: 6px;
+    left: 6px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+}
+
+.corner-br {
+    bottom: 6px;
+    right: 6px;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
+}
+
+@keyframes dossierCornerPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* Технические надписи */
+
+.dossier-intelligence {
+    color: #a38bbf;
+    font-family: monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+}
+
+.dossier-case-code {
+    margin-top: 20px;
+    color: #a879ff;
+    font-family: monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* Секретная печать */
+
+.dossier-secret-stamp {
+    width: fit-content;
+    margin: 20px 8px 20px auto;
+    padding: 7px 12px;
+    border: 2px solid #ce5058;
+    border-radius: 3px;
+    background: rgba(206, 80, 88, 0.06);
+    color: #e26068;
+    text-align: center;
+    transform: rotate(-10deg);
+    box-shadow: 0 0 12px rgba(206, 80, 88, 0.12);
+}
+
+.dossier-secret-stamp strong {
+    display: block;
+    font-family: monospace;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
+
+.dossier-secret-stamp span {
+    display: block;
+    margin-top: 3px;
+    font-size: 8px;
+    letter-spacing: 2px;
+}
+
+.dossier-header h2 {
+    margin: 18px 0 12px;
+    font-size: 25px;
+    line-height: 1.25;
+    text-shadow: 0 0 18px rgba(168, 121, 255, 0.25);
+}
+
+/* Живой статус доступа */
+
+.dossier-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.dossier-live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #52d890;
+    box-shadow: 0 0 10px #52d890;
+    animation: dossierLivePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dossierLivePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+.dossier-security-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 12px 0;
+    border-top: 1px dashed #493566;
+    border-bottom: 1px dashed #493566;
+    color: #8c789f;
+    font-family: monospace;
+    font-size: 8px;
+}
+
+/* Маркировка архива */
+
+.dossier-barcode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 16px;
+}
+
+.dossier-barcode {
+    width: 110px;
+    height: 25px;
+    opacity: 0.6;
+    background: repeating-linear-gradient(
+        90deg,
+        #b4a0d4 0px,
+        #b4a0d4 2px,
+        transparent 2px,
+        transparent 4px,
+        #b4a0d4 4px,
+        #b4a0d4 5px,
+        transparent 5px,
+        transparent 8px,
+        #b4a0d4 8px,
+        #b4a0d4 11px,
+        transparent 11px,
+        transparent 13px
+    );
+}
+
+.dossier-archive-id {
+    color: #8c789f;
+    font-family: monospace;
+    font-size: 9px;
+    line-height: 1.6;
+    text-align: right;
+}
+
+/* Анимация открытия архива */
+
+#dossier-archive.archive-reveal .dossier-header {
+    animation: dossierArchiveReveal 0.65s ease-out both;
+}
+
+@keyframes dossierArchiveReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+        filter: brightness(1.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: brightness(1);
+    }
+}
+
+/* Появление секретной печати */
+
+#dossier-archive.archive-reveal .dossier-secret-stamp {
+    animation: dossierStampReveal 0.45s ease-out 0.3s both;
+}
+
+@keyframes dossierStampReveal {
+    from {
+        opacity: 0;
+        transform: rotate(-10deg) scale(1.5);
+    }
+
+    to {
+        opacity: 1;
+        transform: rotate(-10deg) scale(1);
+    }
+}
+
+/* Последовательное появление документов */
+
+#dossier-archive.archive-reveal .dossier-item {
+    animation: dossierItemReveal 0.4s ease-out both;
+    animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes dossierItemReveal {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Реакция карточек на нажатие */
+
+.dossier-item {
+    transition:
+        transform 0.15s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.dossier-item:active {
+    transform: scale(0.98);
+    box-shadow: 0 0 15px rgba(168, 121, 255, 0.2);
+}
+
+/* Режим уменьшенной анимации */
+
+@media (prefers-reduced-motion: reduce) {
+    .dossier-grid,
+    .dossier-scanline,
+    .dossier-corner,
+    .dossier-live-dot,
+    #dossier-archive.archive-reveal .dossier-header,
+    #dossier-archive.archive-reveal .dossier-secret-stamp,
+    #dossier-archive.archive-reveal .dossier-item {
+        animation: none;
+    }
+
+    .dossier-item {
+        transition: none;
+    }
+
+    .dossier-item:active {
+        transform: none;
+    }
+}
+/* ========================================
+   TAVOROT — CLASSIFIED DOCUMENT READER
+======================================== */
+
+.document-security-label {
+    color: #a879ff;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    line-height: 1.6;
+}
+
+.document-file-code {
+    margin-top: 12px;
+    color: #88749e;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.document-decoded-title {
+    min-height: 64px;
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    color: #d7baff;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 15px rgba(168, 121, 255, 0.3);
+}
+
+.document-decoded-title.is-decoding {
+    font-family: monospace;
+    color: #a879ff;
+    text-shadow: 0 0 10px #a879ff;
+}
+
+.document-security-status {
+    color: #52d890;
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    line-height: 1.6;
+}
+
+.document-security-status.is-decoding {
+    color: #eab75d;
+    animation: documentDecodingPulse 0.7s infinite;
+}
+
+@keyframes documentDecodingPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.document-security-divider {
+    height: 1px;
+    margin: 20px 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #a879ff,
+        transparent
+    );
+    box-shadow: 0 0 8px rgba(168, 121, 255, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .document-security-status.is-decoding {
+        animation: none;
+    }
+}
