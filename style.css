@@ -1736,8 +1736,7 @@ h3 {
 }
 
 .document-system-note strong {
-    display: block;
-    margin-bottom: 8px;
+    display: inline;
     color: #c7a6ff;
     font-size: 15px;
 }
