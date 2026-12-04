@@ -1268,29 +1268,142 @@ function renderDossierText(content) {
         "dossier-document-content"
     );
 
+    if (!container) return;
+
     container.replaceChildren();
 
-    const parts = String(content ?? "").split(
-        /(\*\*[\s\S]+?\*\*)/g
-    );
+    function appendFormattedText(element, text) {
+        const parts = text.split(
+            /(\*\*[\s\S]+?\*\*)/g
+        );
 
-    parts.forEach(part => {
+        parts.forEach(part => {
+            if (
+                part.startsWith("**") &&
+                part.endsWith("**") &&
+                part.length > 4
+            ) {
+                const strong = document.createElement(
+                    "strong"
+                );
+
+                strong.textContent = part.slice(2, -2);
+                element.appendChild(strong);
+
+            } else {
+                element.appendChild(
+                    document.createTextNode(part)
+                );
+            }
+        });
+    }
+
+    const lines = String(content ?? "")
+
+    .replace(
+        /[ \t]+(Родился и вырос)/g,
+        "\n\n$1"
+    )
+
+    .replace(
+        /[ \t]+(Создатель склонен рассматривать)/g,
+        "\n\n$1"
+    )
+
+    .replace(
+        /[ \t]+(Создатель несовершенен)/g,
+        "\n\n$1"
+    )
+
+    .replace(
+        /[ \t]+(Несмотря на несовершенство)/g,
+        "\n\n$1"
+    )
+
+    .replace(
+        /[ \t]+(«Это не канал)/g,
+        "\n\n$1"
+    )
+
+    .replace(
+        /[ \t]+(📡 Наблюдение продолжается)/gu,
+        "\n$1"
+    )
+
+    .replace(
+    /(\*\*ЛИЧНОЕ ДЕЛО[^*]+\*\*)[ \t]+/g,
+    "$1\n\n"
+)
+
+.replace(
+    /(\*\*«[^»]+»\.\*\*)[ \t]+/g,
+    "$1\n\n"
+)
+
+.split(/\r?\n/)
+.map(line => line.trim());
+
+    lines.forEach(line => {
+        if (!line) return;
+
+        let className = "document-paragraph";
+
+        const plain = line
+    .replace(/\*\*/g, "")
+    .replace(/^[🔹🔷]\s*/u, "")
+    .trim();
+
         if (
-            part.startsWith("**") &&
-            part.endsWith("**") &&
-            part.length > 4
+            /\*\*(Примечание системы:|Заключение системы:)\*\*/i
+                .test(line)
         ) {
-            const strong = document.createElement("strong");
+            className = "document-system-note";
 
-            strong.textContent = part.slice(2, -2);
+        } else if (
+            /^(?:\*\*)?«/.test(line)
+        ) {
+            className = "document-quote";
 
-            container.appendChild(strong);
+        } else if (
+            /^🟢/u.test(line)
+        ) {
+            className = "document-verdict";
 
-        } else {
-            container.appendChild(
-                document.createTextNode(part)
-            );
+        } else if (
+            /^▪/u.test(line)
+        ) {
+            className = "document-list-item";
+
+        } else if (
+            /^(Имя|Псевдоним|Дата рождения|Место рождения|Семейное положение|Тип мышления|Перфекционизм|Эмоциональная стабильность|Объект|Классификация|Уровень амбиций|Стремление к совершенству|Чувство юмора|Отношение к своим людям):/i
+                .test(plain)
+        ) {
+            className = "document-field";
+
+        } else if (
+            /^[^*]*\*\*[^*]+\*\*$/.test(line)
+        ) {
+            className = "document-section-heading";
+
+        } else if (
+            /^\*\*[^*]+?\*\*/.test(line) &&
+            /^[^\p{L}\p{N}]/u.test(plain)
+        ) {
+            className = "document-observation";
+
+        } else if (
+            /^С уважением,/i.test(plain)
+        ) {
+            className = "document-signature";
         }
+
+        const block = document.createElement("div");
+
+        block.className = className;
+
+        appendFormattedText(block, line);
+
+        container.appendChild(block);
     });
 }
 
