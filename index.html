@@ -7,8 +7,8 @@
     <title>TAVOROT SYSTEM</title>
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="style.css?v=0.3.12">
-    <script src="app.js?v=0.3.12" defer></script>
+    <link rel="stylesheet" href="style.css?v=0.3.13">
+    <script src="app.js?v=0.3.13" defer></script>
 </head>
 
 <body>
@@ -335,28 +335,110 @@
         </div>
 
     </div>
+<!-- Терминал рассекречивания -->
+<div id="dossier-terminal" class="dossier-terminal" hidden>
 
+    <div class="terminal-topbar">
+        <div class="terminal-indicators">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="terminal-connection">
+            ● SECURE CONNECTION
+        </div>
+    </div>
+
+    <div class="terminal-header">
+        TAVOROT SECURITY TERMINAL
+    </div>
+
+    <div class="terminal-subtitle">
+        CLASSIFIED ACCESS PROTOCOL // 626
+    </div>
+
+    <div class="terminal-screen">
+        <div id="dossier-terminal-output"></div>
+        <span class="terminal-cursor">▌</span>
+    </div>
+
+    <div class="terminal-progress-info">
+        <span>PROCESSING ARCHIVE</span>
+        <span id="dossier-terminal-percent">0%</span>
+    </div>
+
+    <div class="terminal-progress">
+        <div id="dossier-terminal-progress"></div>
+    </div>
+
+    <div id="dossier-terminal-status">
+        INITIALIZING...
+    </div>
+
+    <button
+        class="terminal-skip"
+        onclick="finishDossierTerminal()">
+        SKIP SEQUENCE ››
+    </button>
+
+    <div class="terminal-footer">
+        TAVOROT INTELLIGENCE DIVISION
+    </div>
+
+</div>
     <!-- Архив досье -->
 
     <div id="dossier-archive" hidden>
 
         <div class="dossier-header">
 
-            <div class="small">
-                АРХИВ ЗАЩИЩЁННЫХ ДАННЫХ
-            </div>
+    <div class="dossier-grid"></div>
+    <div class="dossier-scanline"></div>
 
-            <h2 id="dossier-title"></h2>
+    <span class="dossier-corner corner-tl"></span>
+    <span class="dossier-corner corner-tr"></span>
+    <span class="dossier-corner corner-bl"></span>
+    <span class="dossier-corner corner-br"></span>
 
-            <div id="dossier-object"></div>
+    <div class="dossier-intelligence">
+        TAVOROT INTELLIGENCE DIVISION
+    </div>
 
-            <div class="dossier-status">
-                🟢 Статус: рассекречено
-            </div>
+    <div class="dossier-case-code">
+        CASE FILE // 0626
+    </div>
 
-            <div id="dossier-classification"></div>
+    <div class="dossier-secret-stamp">
+        <strong>TOP SECRET</strong>
+        <span>RESTRICTED ARCHIVE</span>
+    </div>
 
+    <h2 id="dossier-title"></h2>
+
+    <div id="dossier-object"></div>
+
+    <div class="dossier-status">
+        <span class="dossier-live-dot"></span>
+        ACCESS GRANTED
+    </div>
+
+    <div id="dossier-classification"></div>
+
+    <div class="dossier-security-details">
+        <span>SECURITY PROTOCOL: ACTIVE</span>
+        <span>ARCHIVE: UNLOCKED</span>
+    </div>
+
+    <div class="dossier-barcode-row">
+        <div class="dossier-barcode"></div>
+        <div class="dossier-archive-id">
+            ARCHIVE ID<br>
+            TVR-0626
         </div>
+    </div>
+
+</div>
 
         <div class="dossier-list-heading">
             МАТЕРИАЛЫ ЛИЧНОГО ДЕЛА
@@ -384,9 +466,27 @@
 
         <div class="dossier-document">
 
-            <div id="dossier-document-content"></div>
+    <div class="document-security-label">
+        TAVOROT // CLASSIFIED DOCUMENT
+    </div>
 
-        </div>
+    <div id="dossier-document-code"
+         class="document-file-code">
+    </div>
+
+    <h2 id="dossier-document-title"
+        class="document-decoded-title">
+    </h2>
+
+    <div id="dossier-document-status"
+         class="document-security-status">
+    </div>
+
+    <div class="document-security-divider"></div>
+
+    <div id="dossier-document-content"></div>
+
+</div>
 
         <button class="dossier-secondary-button"
                 onclick="backToDossierArchive()">
@@ -675,7 +775,7 @@
 <!-- ВЕРСИЯ СИСТЕМЫ -->
 
 <div class="footer">
-    TAVOROT SYSTEM • V0.2 ALPHA
+    TAVOROT SYSTEM • V0.3.12 ALPHA
 </div>
 
 <!-- НИЖНЯЯ НАВИГАЦИЯ -->
