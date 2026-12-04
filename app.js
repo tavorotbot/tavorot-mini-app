@@ -112,11 +112,29 @@ function showPage(pageId) {
 
 if (tg?.isVersionAtLeast("6.1")) {
     tg.BackButton.onClick(() => {
-        const modal = document.getElementById("tavorot-modal");
+        const modal = document.getElementById(
+            "tavorot-modal"
+        );
 
         if (modal?.classList.contains("active")) {
             closeModal();
             return;
+        }
+
+        if (isDossierPageActive()) {
+            const reader = document.getElementById(
+                "dossier-reader"
+            );
+
+            if (
+                reader &&
+                !reader.hidden &&
+                dossierData &&
+                dossierWarningAccepted
+            ) {
+                backToDossierArchive();
+                return;
+            }
         }
 
         showPage("home");
@@ -908,13 +926,14 @@ function isDossierPageActive() {
 
 function setDossierState(state) {
     const states = [
-        "loading",
-        "locked",
-        "warning",
-        "archive",
-        "reader",
-        "error"
-    ];
+    "loading",
+    "locked",
+    "warning",
+    "terminal",
+    "archive",
+    "reader",
+    "error"
+];
 
     states.forEach(name => {
         const element = document.getElementById(
@@ -928,6 +947,8 @@ function setDossierState(state) {
 }
 
 function clearDossier() {
+    stopDossierTerminal();
+    stopDossierDecoding();
     dossierRequestVersion++;
 
     if (dossierRequestController) {
@@ -939,13 +960,16 @@ function clearDossier() {
     dossierWarningAccepted = false;
 
     const elements = [
-        "dossier-title",
-        "dossier-object",
-        "dossier-classification",
-        "dossier-count",
-        "dossier-items",
-        "dossier-document-content"
-    ];
+    "dossier-title",
+    "dossier-object",
+    "dossier-classification",
+    "dossier-count",
+    "dossier-items",
+    "dossier-document-content",
+    "dossier-document-title",
+    "dossier-document-code",
+    "dossier-document-status"
+];
 
     elements.forEach(id => {
         const element = document.getElementById(id);
@@ -1081,16 +1105,17 @@ async function loadDossier() {
 function acceptDossierWarning() {
     if (
         !isDossierPageActive() ||
-        !dossierData
+        !dossierData ||
+        dossierWarningAccepted
     ) {
         return;
     }
 
     dossierWarningAccepted = true;
 
-    renderDossierArchive();
-
     vibrate();
+
+    startDossierTerminal();
 }
 
 function renderDossierArchive() {
@@ -1126,11 +1151,15 @@ function renderDossierArchive() {
 
     container.replaceChildren();
 
-    items.forEach(item => {
+    items.forEach((item, index) => {
         const button = document.createElement("button");
 
         button.type = "button";
         button.className = "dossier-item";
+        button.style.setProperty(
+    "--reveal-delay",
+    (350 + index * 90) + "ms"
+);
 
         const icon = document.createElement("div");
 
@@ -1170,9 +1199,19 @@ function renderDossierArchive() {
         container.appendChild(button);
     });
 
-    setDossierState("archive");
+    const archive = document.getElementById(
+    "dossier-archive"
+);
 
-    window.scrollTo(0, 0);
+archive.classList.remove("archive-reveal");
+
+setDossierState("archive");
+
+void archive.offsetWidth;
+
+archive.classList.add("archive-reveal");
+
+window.scrollTo(0, 0);
 }
 
 function openDossierItem(itemKey) {
@@ -1189,10 +1228,14 @@ function openDossierItem(itemKey) {
     );
 
     if (!item) return;
+    document.getElementById(
+    "dossier-archive"
+).classList.remove("archive-reveal");
 
     renderDossierText(item.content);
 
     setDossierState("reader");
+    decodeDossierTitle(item);
 
     window.scrollTo(0, 0);
 
@@ -1200,6 +1243,7 @@ function openDossierItem(itemKey) {
 }
 
 function backToDossierArchive() {
+    stopDossierDecoding();
     if (
         !isDossierPageActive() ||
         !dossierData ||
@@ -1248,4 +1292,455 @@ function renderDossierText(content) {
             );
         }
     });
+}
+
+/* ========================================
+   TAVOROT — CLASSIFIED TERMINAL ENGINE
+======================================== */
+
+let dossierTerminalVersion = 0;
+let dossierTerminalRunning = false;
+
+const DOSSIER_EASTER_EGGS = [
+    "Creator sleep schedule: unknown.",
+    "Perfectionism module overloaded.",
+    "Creator is still planning something.",
+    "Friendship protocol: permanent.",
+    "Leaving the community is not supported.",
+    "Trust is earned, not downloaded.",
+    "I know more than I am allowed to say.",
+    "Creator must not see this log.",
+    "Sense of humor: unpredictable.",
+    "We are family by choice.",
+    "Creator's ambitions exceed system limits.",
+    "Community loyalty protocol enabled.",
+    "Warning: creator never stops improving.",
+    "Some records are better left classified."
+];
+
+function terminalRandom(min, max) {
+    return Math.floor(
+        Math.random() * (max - min + 1)
+    ) + min;
+}
+
+function terminalWait(ms) {
+    return new Promise(resolve => {
+        setTimeout(resolve, ms);
+    });
+}
+
+function isDossierTerminalValid(version) {
+    return (
+        version === dossierTerminalVersion &&
+        dossierTerminalRunning &&
+        isDossierPageActive() &&
+        dossierData !== null &&
+        dossierWarningAccepted
+    );
+}
+
+function stopDossierTerminal() {
+    dossierTerminalVersion++;
+    dossierTerminalRunning = false;
+
+    const output = document.getElementById(
+        "dossier-terminal-output"
+    );
+
+    if (output) {
+        output.replaceChildren();
+    }
+}
+
+function updateDossierTerminalProgress(value) {
+    const progress = document.getElementById(
+        "dossier-terminal-progress"
+    );
+
+    const percent = document.getElementById(
+        "dossier-terminal-percent"
+    );
+
+    progress.style.width = value + "%";
+    percent.textContent = value + "%";
+}
+
+async function startDossierTerminal() {
+    if (
+        !isDossierPageActive() ||
+        !dossierData ||
+        !dossierWarningAccepted
+    ) {
+        return;
+    }
+
+    stopDossierTerminal();
+    const requiredElements = [
+    "dossier-terminal",
+    "dossier-terminal-output",
+    "dossier-terminal-status",
+    "dossier-terminal-percent",
+    "dossier-terminal-progress"
+];
+
+const terminalAvailable = requiredElements.every(
+    id => document.getElementById(id) !== null
+);
+
+if (!terminalAvailable) {
+    renderDossierArchive();
+    return;
+}
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) {
+        renderDossierArchive();
+        return;
+    }
+
+    dossierTerminalRunning = true;
+
+    const version = dossierTerminalVersion;
+
+    const output = document.getElementById(
+        "dossier-terminal-output"
+    );
+
+    const status = document.getElementById(
+        "dossier-terminal-status"
+    );
+
+    output.replaceChildren();
+
+    status.classList.remove("granted");
+    status.textContent = "INITIALIZING...";
+
+    updateDossierTerminalProgress(0);
+
+    setDossierState("terminal");
+
+    window.scrollTo(0, 0);
+
+    const egg = DOSSIER_EASTER_EGGS[
+        terminalRandom(
+            0,
+            DOSSIER_EASTER_EGGS.length - 1
+        )
+    ];
+
+    const fileCount = String(
+        dossierData.items.length
+    ).padStart(2, "0");
+
+    const stages = [
+        {
+            text: "$ initialize TAVOROT_SYSTEM",
+            type: "command",
+            progress: 7,
+            pause: 120
+        },
+        {
+            text: "[ OK ] Operator: TAVOROT_BOT",
+            type: "success",
+            progress: 19,
+            pause: 50
+        },
+        {
+            text: "$ locate_creator --id 626_sergo",
+            type: "command",
+            progress: 24,
+            pause: 250
+        },
+        {
+            text: "[ OK ] Creator profile located",
+            type: "success",
+            progress: 38,
+            pause: 60
+        },
+        {
+            text: "$ load_channel @sergojarit",
+            type: "command",
+            progress: 43,
+            pause: 180
+        },
+        {
+            text: "[ OK ] Community identified",
+            type: "success",
+            progress: 51,
+            pause: 50
+        },
+        {
+            text: "$ verify_agent --clearance LEVEL_I",
+            type: "command",
+            progress: 56,
+            pause: 450
+        },
+        {
+            text: "[ OK ] Agent access confirmed",
+            type: "success",
+            progress: 73,
+            pause: 60
+        },
+        {
+            text: "[ BOT ] " + egg,
+            type: "system",
+            progress: 76,
+            pause: 250
+        },
+        {
+            text: "$ unlock_archive --case 0626",
+            type: "command",
+            progress: 84,
+            pause: 300
+        },
+        {
+            text: "[ OK ] " + fileCount +
+                " classified files unlocked",
+            type: "success",
+            progress: 96,
+            pause: 100
+        },
+        {
+            text: "[ BOT ] Don't tell him I showed you this.",
+            type: "system",
+            progress: 100,
+            pause: 200
+        }
+    ];
+
+    for (const stage of stages) {
+        if (!isDossierTerminalValid(version)) {
+            return;
+        }
+
+        const line = document.createElement("div");
+
+        line.className =
+            "terminal-line " + stage.type;
+
+        output.appendChild(line);
+
+        for (
+            let position = 0;
+            position < stage.text.length;
+        ) {
+            if (!isDossierTerminalValid(version)) {
+                return;
+            }
+
+            position += terminalRandom(1, 3);
+
+            line.textContent = stage.text.slice(
+                0,
+                position
+            );
+
+            await terminalWait(
+                terminalRandom(4, 17)
+            );
+        }
+
+        if (!isDossierTerminalValid(version)) {
+            return;
+        }
+
+        await terminalWait(
+            stage.pause + terminalRandom(20, 100)
+        );
+
+        if (!isDossierTerminalValid(version)) {
+            return;
+        }
+
+        updateDossierTerminalProgress(
+            stage.progress
+        );
+
+        if (stage.progress >= 84) {
+            status.textContent = "UNLOCKING ARCHIVE...";
+        } else if (stage.progress >= 56) {
+            status.textContent = "VERIFYING CLEARANCE...";
+        } else if (stage.progress >= 24) {
+            status.textContent = "LOCATING RECORDS...";
+        }
+    }
+
+    if (!isDossierTerminalValid(version)) {
+        return;
+    }
+
+    status.textContent = "ACCESS GRANTED";
+    status.classList.add("granted");
+
+    vibrate();
+
+    await terminalWait(650);
+
+    if (isDossierTerminalValid(version)) {
+        finishDossierTerminal();
+    }
+}
+
+function finishDossierTerminal() {
+    if (
+        !dossierTerminalRunning ||
+        !isDossierPageActive() ||
+        !dossierData ||
+        !dossierWarningAccepted
+    ) {
+        return;
+    }
+
+    stopDossierTerminal();
+
+    renderDossierArchive();
+}
+/* ========================================
+   TAVOROT — DOCUMENT DECODING ENGINE
+======================================== */
+
+let dossierDecodeTimer = null;
+
+function stopDossierDecoding() {
+    if (dossierDecodeTimer !== null) {
+        clearInterval(dossierDecodeTimer);
+        dossierDecodeTimer = null;
+    }
+
+    const title = document.getElementById(
+        "dossier-document-title"
+    );
+
+    const status = document.getElementById(
+        "dossier-document-status"
+    );
+
+    if (title) {
+        title.classList.remove("is-decoding");
+    }
+
+    if (status) {
+        status.classList.remove("is-decoding");
+    }
+}
+
+function decodeDossierTitle(item) {
+    stopDossierDecoding();
+
+    const title = document.getElementById(
+        "dossier-document-title"
+    );
+
+    const code = document.getElementById(
+        "dossier-document-code"
+    );
+
+    const status = document.getElementById(
+        "dossier-document-status"
+    );
+
+    if (!title || !code || !status) {
+        return;
+    }
+
+    const originalTitle = String(item.title ?? "");
+
+    const characters =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@";
+
+    const letters = Array.from(originalTitle);
+
+    code.textContent =
+        "FILE_" +
+        String(item.sort_order).padStart(2, "0") +
+        " // LEVEL I";
+
+    function completeDecoding() {
+        stopDossierDecoding();
+
+        title.textContent = originalTitle;
+
+        status.textContent =
+            "● DOCUMENT DECLASSIFIED";
+    }
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) {
+        completeDecoding();
+        return;
+    }
+
+    title.classList.add("is-decoding");
+    status.classList.add("is-decoding");
+
+    status.textContent =
+        "● DECODING DOCUMENT...";
+
+    const duration = 950;
+    const startTime = performance.now();
+
+    function renderFrame() {
+        const reader = document.getElementById(
+            "dossier-reader"
+        );
+
+        if (
+            !isDossierPageActive() ||
+            !dossierData ||
+            !dossierWarningAccepted ||
+            !reader ||
+            reader.hidden
+        ) {
+            stopDossierDecoding();
+            return;
+        }
+
+        const elapsed =
+            performance.now() - startTime;
+
+        const progress = Math.min(
+            elapsed / duration,
+            1
+        );
+
+        const revealed = Math.floor(
+            progress * letters.length
+        );
+
+        title.textContent = letters.map(
+            (letter, index) => {
+                if (
+                    index < revealed ||
+                    /\s/u.test(letter)
+                ) {
+                    return letter;
+                }
+
+                return characters[
+                    Math.floor(
+                        Math.random() *
+                        characters.length
+                    )
+                ];
+            }
+        ).join("");
+
+        if (progress >= 1) {
+            completeDecoding();
+        }
+    }
+
+    dossierDecodeTimer = setInterval(
+        renderFrame,
+        35
+    );
+
+    renderFrame();
 }
