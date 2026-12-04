@@ -319,35 +319,7 @@ function closeApp() {
 }
 
 
-// Подключение к серверу TAVOROT
 
-const API_URL = "https://hook.eu1.make.com/thb7sgkxoo3ywm27dzu1h97q9wni5pxl";
-
-async function testAPI() {
-    try {
-        const response = await fetch(
-            API_URL + "?action=test"
-        );
-
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
-        }
-
-        const data = await response.json();
-
-        notify(
-            "🟢 Связь с сервером установлена\n\n" +
-            "Система: " + data.system + "\n" +
-            "Версия API: " + data.version
-        );
-
-    } catch (error) {
-        notify(
-            "🔴 Ошибка подключения\n\n" +
-            error.message
-        );
-    }
-}
 
 
 // Авторизация пользователя TAVOROT
@@ -865,50 +837,7 @@ document.addEventListener("keydown", (event) => {
         }
     }
 });
-async function testProtectedContent() {
-    const initData = window.Telegram?.WebApp?.initData;
 
-    if (!initData) {
-        alert("Telegram authorization unavailable");
-        return;
-    }
-
-    try {
-        const results = await Promise.all(
-            ["dossier", "games", "neural_core", "unknown"]
-                .map(async section => {
-                    const response = await fetch(
-                        `${SERVER_URL}/content`,
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                initData,
-                                section
-                            })
-                        }
-                    );
-
-                    const data = await response.json();
-
-                    return [
-                        section,
-                        `HTTP: ${response.status}`,
-                        `Authorized: ${data.authorized}`,
-                        `Allowed: ${data.access?.allowed}`,
-                        `Content: ${Object.hasOwn(data, "content")}`
-                    ].join("\n");
-                })
-        );
-
-        alert(results.join("\n\n"));
-
-    } catch {
-        alert("Protected content request failed");
-    }
-}
 /* ========================================
    TAVOROT SYSTEM — PROTECTED DOSSIER
 ======================================== */
